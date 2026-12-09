@@ -8,6 +8,7 @@ import { OverviewView } from './dashboard/OverviewView'
 import { ExploreFoodView } from './dashboard/ExploreFoodView'
 import { AiAssistantView } from './dashboard/AiAssistantView'
 import { GroupPlannerView } from './dashboard/GroupPlannerView'
+import { CheckoutView } from './dashboard/CheckoutView'
 import {
   OrdersView,
   FavoritesView,
@@ -16,7 +17,15 @@ import {
 } from './dashboard/CustomerSecondaryViews'
 
 export function CustomerDashboardPage() {
-  const { locations, placeCustomerOrder } = useFoodSync()
+  const {
+    locations,
+    cartItems,
+    addToCart,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    placeCustomerOrder,
+  } = useFoodSync()
   const activeLocations = locations.filter((l) => l.active)
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
@@ -25,40 +34,12 @@ export function CustomerDashboardPage() {
     activeLocations[0]?.name || 'TechPark Building 4'
   )
   const [selectedCategory, setSelectedCategory] = useState('All')
-  const [cartItems, setCartItems] = useState([])
   const [cartOpen, setCartOpen] = useState(false)
 
-  function handleAddToCart(item) {
-    setCartItems((prev) => {
-      const existing = prev.find((c) => c.id === item.id)
-      if (existing) {
-        return prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
-      }
-      return [...prev, { ...item, qty: 1 }]
-    })
-  }
-
-  function handleUpdateQty(id, nextQty) {
-    if (nextQty <= 0) {
-      setCartItems((prev) => prev.filter((c) => c.id !== id))
-      return
-    }
-    setCartItems((prev) => prev.map((c) => (c.id === id ? { ...c, qty: nextQty } : c)))
-  }
-
-  function handleRemoveItem(id) {
-    setCartItems((prev) => prev.filter((c) => c.id !== id))
-  }
-
-  function handlePlaceOrder() {
-    const result = placeCustomerOrder({
-      cartItems,
+  async function handlePlaceOrder() {
+    return placeCustomerOrder({
       location: selectedLocation,
     })
-    if (result.ok) {
-      setCartItems([])
-    }
-    return result
   }
 
   const cartCount = cartItems.reduce((sum, item) => sum + item.qty, 0)
@@ -91,7 +72,7 @@ export function CustomerDashboardPage() {
                   selectedLocation={selectedLocation}
                   searchQuery={searchQuery}
                   onSearchChange={setSearchQuery}
-                  onAddToCart={handleAddToCart}
+                  onAddToCart={addToCart}
                   addedIds={addedIds}
                   onSelectCategory={setSelectedCategory}
                 />
@@ -105,16 +86,25 @@ export function CustomerDashboardPage() {
                   onSearchChange={setSearchQuery}
                   selectedCategory={selectedCategory}
                   onSelectCategory={setSelectedCategory}
-                  onAddToCart={handleAddToCart}
+                  onAddToCart={addToCart}
                   addedIds={addedIds}
                 />
               }
             />
             <Route
               path="assistant"
-              element={<AiAssistantView onAddToCart={handleAddToCart} />}
+              element={<AiAssistantView onAddToCart={addToCart} />}
             />
             <Route path="group-planner" element={<GroupPlannerView />} />
+            <Route
+              path="checkout"
+              element={
+                <CheckoutView
+                  selectedLocation={selectedLocation}
+                  onLocationChange={setSelectedLocation}
+                />
+              }
+            />
             <Route
               path="orders"
               element={
@@ -127,7 +117,7 @@ export function CustomerDashboardPage() {
             <Route
               path="favorites"
               element={
-                <FavoritesView onAddToCart={handleAddToCart} addedIds={addedIds} />
+                <FavoritesView onAddToCart={addToCart} addedIds={addedIds} />
               }
             />
             <Route path="offers" element={<OffersView />} />
@@ -144,9 +134,9 @@ export function CustomerDashboardPage() {
         open={cartOpen}
         onClose={() => setCartOpen(false)}
         items={cartItems}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClear={() => setCartItems([])}
+        onUpdateQty={updateCartQty}
+        onRemoveItem={removeFromCart}
+        onClear={clearCart}
         onPlaceOrder={handlePlaceOrder}
         selectedLocation={selectedLocation}
       />

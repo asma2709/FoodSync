@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback } from 'react'
 import {
   INITIAL_ORG_PROFILE,
   INITIAL_ORG_LOCATIONS,
@@ -8,126 +8,115 @@ import {
   INITIAL_ORG_SETTINGS,
 } from '../data/orgDashboardData'
 import { INITIAL_VENDOR_OFFERS, INITIAL_STORE_SETTINGS } from '../data/vendorDashboardData'
-import { CUSTOMER_FOOD_ITEMS } from '../data/customerDashboardData'
+import {
+  authApi,
+  foodsApi,
+  ordersApi,
+  vendorsApi,
+  setStoredToken,
+  getStoredToken,
+} from '../services/api'
 
 const STORAGE_KEY = 'foodsync_prototype_store_v1'
+const CART_STORAGE_KEY = 'foodsync_cart_v1'
 
-const SEED_USERS = [
-  {
-    id: 'u-cust-1',
-    fullName: 'Aarav Sharma',
-    email: 'customer@foodsync.io',
-    phone: '+1 (555) 201-4400',
-    password: 'password123',
-    role: 'customer',
-  },
-  {
-    id: 'u-vend-1',
-    fullName: 'Chef Elena Rostova',
-    email: 'vendor@foodsync.io',
-    phone: '+1 (555) 892-3410',
-    password: 'password123',
-    role: 'vendor',
-    vendorName: 'Verdant Kitchen',
-  },
-  {
-    id: 'u-org-1',
-    fullName: 'Marcus Vance',
-    email: 'admin@foodsync.io',
-    phone: '+1 (555) 402-8810',
-    password: 'password123',
-    role: 'org_admin',
-    organizationName: 'Meridian Multi-Sector Campus',
-  },
-]
+function normalizeRole(role) {
+  if (role === 'organization_admin') return 'org_admin'
+  return role
+}
 
-const SEED_ORDERS = [
-  {
-    id: 'FS-4092',
-    customerName: 'Aarav Sharma',
-    customerEmail: 'customer@foodsync.io',
-    vendor: 'Verdant Kitchen',
-    organization: 'Meridian Multi-Sector Campus',
-    location: 'TechPark Building 4',
-    items: [
-      { id: 'med-chicken-farro', name: 'Mediterranean Herb Chicken & Farro Bowl', qty: 2, price: 11.5 },
-      { id: 'avocado-kale-caesar', name: 'Charred Avocado & Crispy Chickpea Caesar', qty: 1, price: 9.5 },
-    ],
-    total: 32.5,
-    status: 'Pending',
-    createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-    timeLabel: '2 mins ago',
-  },
-  {
-    id: 'FS-4091',
-    customerName: 'Maya Lin',
-    customerEmail: 'maya.lin@meridiancampus.org',
-    vendor: 'Nori & Sprout',
-    organization: 'Meridian Multi-Sector Campus',
-    location: 'Greenfield North Hall',
-    items: [{ id: 'miso-tofu-soba', name: 'Miso-Glazed Tofu & Sesame Soba Bowl', qty: 4, price: 10.25 }],
-    total: 41.0,
-    status: 'Accepted',
-    createdAt: new Date(Date.now() - 8 * 60 * 1000).toISOString(),
-    timeLabel: '8 mins ago',
-  },
-  {
-    id: 'FS-4090',
-    customerName: 'Liam Carter',
-    customerEmail: 'liam.carter@meridiancampus.org',
-    vendor: 'CarePlate Culinary',
-    organization: 'Meridian Multi-Sector Campus',
-    location: 'Metro Health Wing B',
-    items: [{ id: 'herb-salmon-plate', name: 'Herb-Roasted Salmon & Sweet Potato Mash', qty: 2, price: 13.75 }],
-    total: 27.5,
-    status: 'Preparing',
-    createdAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
-    timeLabel: '15 mins ago',
-  },
-  {
-    id: 'FS-4089',
-    customerName: 'Priya Nair',
-    customerEmail: 'priya.nair@meridiancampus.org',
-    vendor: 'Verdant Kitchen',
-    organization: 'Meridian Multi-Sector Campus',
-    location: 'TechPark Building 4',
-    items: [{ id: 'avocado-kale-caesar', name: 'Charred Avocado & Crispy Chickpea Caesar', qty: 2, price: 9.5 }],
-    total: 19.0,
-    status: 'Ready',
-    createdAt: new Date(Date.now() - 22 * 60 * 1000).toISOString(),
-    timeLabel: '22 mins ago',
-  },
-  {
-    id: 'FS-4084',
-    customerName: 'Aarav Sharma',
-    customerEmail: 'customer@foodsync.io',
-    vendor: 'Verdant Kitchen',
-    organization: 'Meridian Multi-Sector Campus',
-    location: 'TechPark Building 4',
-    items: [{ id: 'med-chicken-farro', name: 'Mediterranean Herb Chicken & Farro Bowl', qty: 1, price: 11.5 }],
-    total: 11.5,
-    status: 'Completed',
-    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-    timeLabel: 'Yesterday',
-  },
-]
+function toBackendRole(role) {
+  if (role === 'org_admin') return 'organization_admin'
+  return role
+}
 
-const SEED_MENU_ITEMS = CUSTOMER_FOOD_ITEMS.map((item, idx) => ({
-  ...item,
-  description:
-    item.description ||
-    `Freshly prepared ${item.category.toLowerCase()} with ${item.protein} protein and ${item.calories} kcal.`,
-  ordersToday: Math.max(12, 64 - idx * 7),
-}))
+export function normalizeFoodFromApi(item) {
+  return {
+    id: item.id,
+    vendorId: item.vendor_id,
+    vendorUserId: item.vendor_user_id,
+    vendor: item.vendor_name,
+    name: item.name,
+    description: item.description || '',
+    price: Number(item.price),
+    category: item.category,
+    isVeg: Boolean(item.is_veg),
+    prepTime: item.prep_time || '12 min',
+    calories: item.calories ?? 450,
+    protein: item.protein || '24g',
+    dietaryTags: item.dietary_tags || [],
+    stockQuantity: item.stock_quantity ?? 25,
+    available: Boolean(item.is_available),
+    image: item.image_url || '/images/hero-meals.jpg',
+    rating: item.rating ?? 4.8,
+    ordersToday: 0,
+  }
+}
 
-function getInitialState() {
+export function normalizeOrderFromApi(order) {
+  const created = order.created_at ? new Date(order.created_at) : new Date()
+  return {
+    id: order.id,
+    orderNumber: order.order_number,
+    customerUserId: order.customer_user_id,
+    customerName: order.customer_name,
+    customerEmail: order.customer_email,
+    vendorId: order.vendor_id,
+    vendor: order.vendor_name,
+    organization: order.organization_name,
+    location: order.location,
+    deliveryNotes: order.delivery_notes || '',
+    items: (order.items || []).map((i) => ({
+      id: i.food_id,
+      name: i.name,
+      qty: i.quantity,
+      price: Number(i.unit_price),
+      lineTotal: Number(i.line_total),
+      image: i.image_url || '/images/hero-meals.jpg',
+    })),
+    total: Number(order.total_amount),
+    status: order.status,
+    paymentStatus: order.payment_status || 'pending_integration',
+    createdAt: order.created_at,
+    timeLabel: created.toLocaleString([], {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }),
+  }
+}
+
+function normalizeUserFromApi(user) {
+  if (!user) return null
+  return {
+    id: user.id,
+    fullName: user.full_name,
+    email: user.email,
+    phone: user.phone,
+    role: normalizeRole(user.role),
+    vendorName: user.vendor_name || null,
+    organizationName: user.organization_name || INITIAL_ORG_PROFILE.name,
+  }
+}
+
+function getInitialCart() {
+  try {
+    const raw = localStorage.getItem(CART_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) : []
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
+}
+
+function getInitialPrototypeState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed && typeof parsed === 'object') {
         return {
-          users: parsed.users || SEED_USERS,
           currentUser: parsed.currentUser || null,
           orgProfile: parsed.orgProfile || INITIAL_ORG_PROFILE,
           locations: parsed.locations || INITIAL_ORG_LOCATIONS,
@@ -135,19 +124,16 @@ function getInitialState() {
           members: parsed.members || INITIAL_ORG_MEMBERS,
           services: parsed.services || INITIAL_FOOD_SERVICES,
           orgSettings: parsed.orgSettings || INITIAL_ORG_SETTINGS,
-          menuItems: parsed.menuItems || SEED_MENU_ITEMS,
-          orders: parsed.orders || SEED_ORDERS,
           vendorOffers: parsed.vendorOffers || INITIAL_VENDOR_OFFERS,
           storeSettings: parsed.storeSettings || INITIAL_STORE_SETTINGS,
         }
       }
     }
   } catch {
-    // Fallback to seed data if localStorage is unavailable or corrupted
+    // Fallback
   }
 
   return {
-    users: SEED_USERS,
     currentUser: null,
     orgProfile: INITIAL_ORG_PROFILE,
     locations: INITIAL_ORG_LOCATIONS,
@@ -155,8 +141,6 @@ function getInitialState() {
     members: INITIAL_ORG_MEMBERS,
     services: INITIAL_FOOD_SERVICES,
     orgSettings: INITIAL_ORG_SETTINGS,
-    menuItems: SEED_MENU_ITEMS,
-    orders: SEED_ORDERS,
     vendorOffers: INITIAL_VENDOR_OFFERS,
     storeSettings: INITIAL_STORE_SETTINGS,
   }
@@ -165,115 +149,230 @@ function getInitialState() {
 const FoodSyncContext = createContext(null)
 
 export function FoodSyncProvider({ children }) {
-  const [state, setState] = useState(getInitialState)
+  const [state, setState] = useState(getInitialPrototypeState)
+  const [cartItems, setCartItems] = useState(getInitialCart)
+  const [menuItems, setMenuItems] = useState([])
+  const [foodsLoading, setFoodsLoading] = useState(false)
+  const [foodsError, setFoodsError] = useState('')
+  const [vendorMenuItems, setVendorMenuItems] = useState([])
+  const [vendorMenuLoading, setVendorMenuLoading] = useState(false)
+  const [vendorMenuError, setVendorMenuError] = useState('')
+  const [vendorProfile, setVendorProfile] = useState(null)
+  const [orders, setOrders] = useState([])
+  const [ordersLoading, setOrdersLoading] = useState(false)
+  const [ordersError, setOrdersError] = useState('')
 
   useEffect(() => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state))
     } catch {
-      // Ignore storage quota errors in prototype mode
+      // Ignore storage quota errors
     }
   }, [state])
 
-  // --- Auth Actions (Prototype localStorage session) ---
-  function login({ email, password }) {
-    const normalizedEmail = email.trim().toLowerCase()
-    const user = state.users.find(
-      (u) => u.email.toLowerCase() === normalizedEmail && u.password === password
-    )
-    if (!user) {
-      return { ok: false, error: 'Invalid email or password. Try a demo account below or register.' }
+  useEffect(() => {
+    try {
+      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems))
+    } catch {
+      // Ignore storage quota errors
     }
-    const sessionUser = {
-      id: user.id,
-      fullName: user.fullName,
-      email: user.email,
-      role: user.role,
-      vendorName: user.vendorName || null,
-      organizationName: user.organizationName || state.orgProfile.name,
-    }
-    setState((prev) => ({ ...prev, currentUser: sessionUser }))
-    return { ok: true, user: sessionUser }
+  }, [cartItems])
+
+  // --- Cart Actions ---
+  function addToCart(item) {
+    setCartItems((prev) => {
+      const existing = prev.find((c) => c.id === item.id)
+      if (existing) {
+        return prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
+      }
+      return [...prev, { ...item, qty: 1 }]
+    })
   }
 
-  function register({ fullName, email, phone, password, accountType }) {
-    const normalizedEmail = email.trim().toLowerCase()
-    const exists = state.users.some((u) => u.email.toLowerCase() === normalizedEmail)
-    if (exists) {
-      return { ok: false, error: 'An account with this email already exists.' }
+  function updateCartQty(id, nextQty) {
+    if (nextQty <= 0) {
+      setCartItems((prev) => prev.filter((c) => c.id !== id))
+      return
     }
+    setCartItems((prev) => prev.map((c) => (c.id === id ? { ...c, qty: nextQty } : c)))
+  }
 
-    const vendorName = accountType === 'vendor' ? `${fullName.trim()}'s Kitchen` : null
-    const newUser = {
-      id: `u-${Date.now()}`,
-      fullName: fullName.trim(),
-      email: normalizedEmail,
-      phone: phone.trim(),
-      password,
-      role: accountType,
-      vendorName,
-      organizationName: state.orgProfile.name,
+  function removeFromCart(id) {
+    setCartItems((prev) => prev.filter((c) => c.id !== id))
+  }
+
+  function clearCart() {
+    setCartItems([])
+  }
+
+  // --- API Data Fetchers ---
+  const fetchFoods = useCallback(async (params = {}) => {
+    setFoodsLoading(true)
+    setFoodsError('')
+    try {
+      const data = await foodsApi.browse(params)
+      setMenuItems(data.map(normalizeFoodFromApi))
+    } catch (err) {
+      setFoodsError(err.message || 'Failed to load food items from API.')
+    } finally {
+      setFoodsLoading(false)
     }
+  }, [])
 
-    const sessionUser = {
-      id: newUser.id,
-      fullName: newUser.fullName,
-      email: newUser.email,
-      role: newUser.role,
-      vendorName,
-      organizationName: newUser.organizationName,
+  const fetchVendorMenu = useCallback(async (params = {}) => {
+    if (!getStoredToken()) return
+    setVendorMenuLoading(true)
+    setVendorMenuError('')
+    try {
+      const data = await foodsApi.getVendorMenu(params)
+      setVendorMenuItems(data.map(normalizeFoodFromApi))
+    } catch (err) {
+      setVendorMenuError(err.message || 'Failed to load vendor menu.')
+    } finally {
+      setVendorMenuLoading(false)
     }
+  }, [])
 
-    setState((prev) => {
-      const nextVendors =
-        accountType === 'vendor'
-          ? [
-              {
-                id: `ov-${Date.now()}`,
-                name: vendorName,
-                cuisine: 'Fresh Multi-Sector Kitchen (New Applicant)',
-                email: normalizedEmail,
-                approvalStatus: 'Pending',
-                active: false,
-                assignedLocations: [],
-                rating: 5.0,
-                ordersThisWeek: 0,
-                onTimeRate: 'New Applicant',
-              },
-              ...prev.vendors,
-            ]
-          : prev.vendors
-
-      const nextMembers =
-        accountType === 'customer'
-          ? [
-              {
-                id: `mem-${Date.now()}`,
-                name: newUser.fullName,
-                email: normalizedEmail,
-                location: prev.locations[0]?.name || 'TechPark Building 4',
-                role: 'Member',
-                dietary: 'No Restrictions',
-                active: true,
-                ordersCount: 0,
-              },
-              ...prev.members,
-            ]
-          : prev.members
-
-      return {
+  const fetchVendorProfile = useCallback(async () => {
+    if (!getStoredToken()) return
+    try {
+      const profile = await vendorsApi.getMine()
+      setVendorProfile(profile)
+      setState((prev) => ({
         ...prev,
-        users: [...prev.users, newUser],
-        currentUser: sessionUser,
-        vendors: nextVendors,
-        members: nextMembers,
-      }
-    })
+        storeSettings: {
+          ownerName: profile.owner_name || prev.storeSettings.ownerName,
+          storeName: profile.store_name || prev.storeSettings.storeName,
+          description: profile.description || prev.storeSettings.description,
+          email: profile.contact_email || prev.storeSettings.email,
+          phone: profile.contact_phone || prev.storeSettings.phone,
+          hours: profile.operating_hours || prev.storeSettings.hours,
+          location: profile.location || prev.storeSettings.location,
+        },
+      }))
+    } catch {
+      // Ignore if backend unavailable
+    }
+  }, [])
 
-    return { ok: true, user: sessionUser }
+  const fetchCustomerOrders = useCallback(async () => {
+    if (!getStoredToken()) return
+    setOrdersLoading(true)
+    setOrdersError('')
+    try {
+      const data = await ordersApi.getMyOrders()
+      setOrders(data.map(normalizeOrderFromApi))
+    } catch (err) {
+      setOrdersError(err.message || 'Failed to load orders.')
+    } finally {
+      setOrdersLoading(false)
+    }
+  }, [])
+
+  const fetchVendorOrders = useCallback(async () => {
+    if (!getStoredToken()) return
+    setOrdersLoading(true)
+    setOrdersError('')
+    try {
+      const data = await ordersApi.getVendorOrders()
+      setOrders(data.map(normalizeOrderFromApi))
+    } catch (err) {
+      setOrdersError(err.message || 'Failed to load vendor orders.')
+    } finally {
+      setOrdersLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    fetchFoods({ available_only: false })
+  }, [fetchFoods])
+
+  useEffect(() => {
+    if (!getStoredToken()) return
+    if (state.currentUser?.role === 'customer') {
+      fetchCustomerOrders()
+    } else if (state.currentUser?.role === 'vendor') {
+      fetchVendorProfile()
+      fetchVendorMenu()
+      fetchVendorOrders()
+    }
+  }, [
+    state.currentUser?.role,
+    fetchCustomerOrders,
+    fetchVendorProfile,
+    fetchVendorMenu,
+    fetchVendorOrders,
+  ])
+
+  // --- Real JWT Auth Actions ---
+  async function login({ email, password }) {
+    try {
+      const res = await authApi.login(email, password)
+      setStoredToken(res.access_token)
+      const sessionUser = normalizeUserFromApi(res.user)
+      setState((prev) => ({ ...prev, currentUser: sessionUser }))
+      return { ok: true, user: sessionUser }
+    } catch (err) {
+      return {
+        ok: false,
+        error: err.message || 'Unable to sign in. Check credentials and backend server.',
+      }
+    }
+  }
+
+  async function register({ fullName, email, phone, password, accountType }) {
+    try {
+      const res = await authApi.register({
+        full_name: fullName.trim(),
+        email: email.trim().toLowerCase(),
+        phone: phone.trim(),
+        password,
+        role: toBackendRole(accountType),
+      })
+      setStoredToken(res.access_token)
+      const sessionUser = normalizeUserFromApi(res.user)
+
+      setState((prev) => {
+        const nextVendors =
+          sessionUser.role === 'vendor'
+            ? [
+                {
+                  id: `ov-${Date.now()}`,
+                  name: sessionUser.vendorName || `${sessionUser.fullName}'s Kitchen`,
+                  cuisine: 'Fresh Multi-Sector Kitchen (New Applicant)',
+                  email: sessionUser.email,
+                  approvalStatus: 'Pending',
+                  active: false,
+                  assignedLocations: [],
+                  rating: 5.0,
+                  ordersThisWeek: 0,
+                  onTimeRate: 'New Applicant',
+                },
+                ...prev.vendors,
+              ]
+            : prev.vendors
+
+        return {
+          ...prev,
+          currentUser: sessionUser,
+          vendors: nextVendors,
+        }
+      })
+
+      return { ok: true, user: sessionUser }
+    } catch (err) {
+      return {
+        ok: false,
+        error: err.message || 'Registration failed.',
+      }
+    }
   }
 
   function logout() {
+    setStoredToken('')
+    setVendorMenuItems([])
+    setVendorProfile(null)
+    setOrders([])
     setState((prev) => ({ ...prev, currentUser: null }))
   }
 
@@ -286,133 +385,124 @@ export function FoodSyncProvider({ children }) {
         sector: orgTypeLabel || prev.orgProfile.sector,
         email: orgEmail.trim(),
         headquarters: location.trim(),
-        logoInitials: orgName
-          .trim()
-          .split(/\s+/)
-          .slice(0, 2)
-          .map((w) => w[0]?.toUpperCase() || '')
-          .join('') || 'FS',
+        logoInitials:
+          orgName
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map((w) => w[0]?.toUpperCase() || '')
+            .join('') || 'FS',
       },
       currentUser: prev.currentUser
         ? { ...prev.currentUser, organizationName: orgName.trim() }
         : prev.currentUser,
-      locations:
-        prev.locations.some((l) => l.name.toLowerCase() === location.trim().toLowerCase())
-          ? prev.locations
-          : [
-              {
-                id: `loc-${Date.now()}`,
-                name: `${orgName.trim()} — Primary (${branches} ${Number(branches) === 1 ? 'Branch' : 'Branches'})`,
-                address: location.trim(),
-                assignedVendors: prev.vendors
-                  .filter((v) => v.approvalStatus === 'Approved')
-                  .slice(0, 2)
-                  .map((v) => v.name),
-                active: true,
-                dailyOrders: 0,
-                membersCount: 1,
-              },
-              ...prev.locations,
-            ],
+      locations: prev.locations.some(
+        (l) => l.name.toLowerCase() === location.trim().toLowerCase()
+      )
+        ? prev.locations
+        : [
+            {
+              id: `loc-${Date.now()}`,
+              name: `${orgName.trim()} — Primary (${branches} ${Number(branches) === 1 ? 'Branch' : 'Branches'})`,
+              address: location.trim(),
+              assignedVendors: prev.vendors
+                .filter((v) => v.approvalStatus === 'Approved')
+                .slice(0, 2)
+                .map((v) => v.name),
+              active: true,
+              dailyOrders: 0,
+              membersCount: 1,
+            },
+            ...prev.locations,
+          ],
     }))
   }
 
-  // --- Shared Customer -> Vendor -> Org Order Flow ---
-  function placeCustomerOrder({ cartItems, location }) {
+  // --- Real MongoDB-backed Customer Checkout & Vendor Order Status ---
+  async function placeCustomerOrder({ location, deliveryNotes = '' }) {
     if (!cartItems || cartItems.length === 0) {
       return { ok: false, error: 'Cannot place an empty order. Add at least one item.' }
     }
 
-    const customerName = state.currentUser?.fullName || 'Guest Diner'
-    const customerEmail = state.currentUser?.email || 'guest@foodsync.io'
-    const organization = state.orgProfile.name
-
-    // Group cart items by vendor so each vendor receives its own order
-    const byVendor = cartItems.reduce((acc, item) => {
-      const vName = item.vendor || 'Verdant Kitchen'
-      if (!acc[vName]) acc[vName] = []
-      acc[vName].push(item)
-      return acc
-    }, {})
-
-    const createdOrders = Object.entries(byVendor).map(([vendorName, items], idx) => {
-      const total = items.reduce((sum, i) => sum + i.price * i.qty, 0)
-      return {
-        id: `FS-${Math.floor(4100 + Math.random() * 5800) + idx}`,
-        customerName,
-        customerEmail,
-        vendor: vendorName,
-        organization,
-        location,
-        items: items.map((i) => ({
-          id: i.id,
-          name: i.name,
-          qty: i.qty,
-          price: i.price,
+    try {
+      const created = await ordersApi.create({
+        items: cartItems.map((i) => ({
+          food_id: i.id,
+          quantity: Number(i.qty),
         })),
-        total,
-        status: 'Pending',
-        createdAt: new Date().toISOString(),
-        timeLabel: 'Just now',
-      }
+        location,
+        organization_name: state.orgProfile.name,
+        delivery_notes: deliveryNotes,
+      })
+
+      const normalized = created.map(normalizeOrderFromApi)
+      setOrders((prev) => [...normalized, ...prev])
+      setCartItems([])
+      fetchFoods({ available_only: false })
+      return { ok: true, orders: normalized }
+    } catch (err) {
+      return { ok: false, error: err.message || 'Failed to place order.' }
+    }
+  }
+
+  async function updateOrderStatus(orderId, nextStatus) {
+    const updated = await ordersApi.updateStatus(orderId, nextStatus)
+    const normalized = normalizeOrderFromApi(updated)
+    setOrders((prev) => prev.map((o) => (o.id === orderId ? normalized : o)))
+    return normalized
+  }
+
+  // --- Real MongoDB-backed Vendor Menu CRUD ---
+  async function addMenuItem(payload) {
+    const created = await foodsApi.create({
+      name: payload.name,
+      description: payload.description,
+      price: Number(payload.price),
+      category: payload.category,
+      is_veg: Boolean(payload.isVeg),
+      prep_time: payload.prepTime || '12 min',
+      stock_quantity: Number(payload.stockQuantity ?? 25),
+      is_available: Boolean(payload.available),
+      image_url: payload.image || '/images/hero-meals.jpg',
     })
-
-    setState((prev) => ({
-      ...prev,
-      orders: [...createdOrders, ...prev.orders],
-    }))
-
-    return { ok: true, orders: createdOrders }
+    const normalized = normalizeFoodFromApi(created)
+    setVendorMenuItems((prev) => [normalized, ...prev])
+    setMenuItems((prev) => [normalized, ...prev])
+    return normalized
   }
 
-  function updateOrderStatus(orderId, nextStatus) {
-    setState((prev) => ({
-      ...prev,
-      orders: prev.orders.map((o) => (o.id === orderId ? { ...o, status: nextStatus } : o)),
-    }))
+  async function updateMenuItem(id, payload) {
+    const updated = await foodsApi.update(id, {
+      name: payload.name,
+      description: payload.description,
+      price: Number(payload.price),
+      category: payload.category,
+      is_veg: Boolean(payload.isVeg),
+      prep_time: payload.prepTime,
+      stock_quantity:
+        payload.stockQuantity !== undefined ? Number(payload.stockQuantity) : undefined,
+      is_available: payload.available,
+      image_url: payload.image,
+    })
+    const normalized = normalizeFoodFromApi(updated)
+    setVendorMenuItems((prev) => prev.map((item) => (item.id === id ? normalized : item)))
+    setMenuItems((prev) => prev.map((item) => (item.id === id ? normalized : item)))
+    return normalized
   }
 
-  // --- Shared Menu CRUD ---
-  function addMenuItem(payload) {
-    const vendorName = state.currentUser?.vendorName || 'Verdant Kitchen'
-    setState((prev) => ({
-      ...prev,
-      menuItems: [
-        {
-          ...payload,
-          id: `v-item-${Date.now()}`,
-          vendor: vendorName,
-          calories: 480,
-          protein: '28g',
-          rating: 5.0,
-          ordersToday: 0,
-        },
-        ...prev.menuItems,
-      ],
-    }))
+  async function deleteMenuItem(id) {
+    await foodsApi.remove(id)
+    setVendorMenuItems((prev) => prev.filter((item) => item.id !== id))
+    setMenuItems((prev) => prev.filter((item) => item.id !== id))
   }
 
-  function updateMenuItem(id, payload) {
-    setState((prev) => ({
-      ...prev,
-      menuItems: prev.menuItems.map((item) => (item.id === id ? { ...item, ...payload } : item)),
-    }))
-  }
-
-  function deleteMenuItem(id) {
-    setState((prev) => ({
-      ...prev,
-      menuItems: prev.menuItems.filter((item) => item.id !== id),
-    }))
-  }
-
-  function toggleMenuAvailability(id) {
-    setState((prev) => ({
-      ...prev,
-      menuItems: prev.menuItems.map((item) =>
-        item.id === id ? { ...item, available: !item.available } : item
-      ),
-    }))
+  async function toggleMenuAvailability(id, stockQuantity) {
+    const payload = stockQuantity !== undefined ? { stock_quantity: Number(stockQuantity) } : {}
+    const updated = await foodsApi.toggleAvailability(id, payload)
+    const normalized = normalizeFoodFromApi(updated)
+    setVendorMenuItems((prev) => prev.map((item) => (item.id === id ? normalized : item)))
+    setMenuItems((prev) => prev.map((item) => (item.id === id ? normalized : item)))
+    return normalized
   }
 
   // --- Vendor Offers & Store Settings ---
@@ -439,11 +529,29 @@ export function FoodSyncProvider({ children }) {
     }))
   }
 
-  function saveStoreSettings(nextSettings) {
-    setState((prev) => ({ ...prev, storeSettings: nextSettings }))
+  async function saveStoreSettings(nextSettings) {
+    const updated = await vendorsApi.updateMine({
+      owner_name: nextSettings.ownerName,
+      store_name: nextSettings.storeName,
+      description: nextSettings.description,
+      contact_email: nextSettings.email,
+      contact_phone: nextSettings.phone,
+      operating_hours: nextSettings.hours,
+      location: nextSettings.location,
+    })
+    setVendorProfile(updated)
+    setState((prev) => ({
+      ...prev,
+      storeSettings: nextSettings,
+      currentUser: prev.currentUser
+        ? { ...prev.currentUser, vendorName: updated.store_name }
+        : prev.currentUser,
+    }))
+    fetchFoods({ available_only: false })
+    fetchVendorMenu()
   }
 
-  // --- Organization Admin Actions (Locations, Members, Vendors & Approvals, Services, Settings) ---
+  // --- Organization Admin Actions ---
   function saveOrgProfile(nextProfile) {
     setState((prev) => ({ ...prev, orgProfile: nextProfile }))
   }
@@ -565,6 +673,26 @@ export function FoodSyncProvider({ children }) {
 
   const value = {
     ...state,
+    cartItems,
+    addToCart,
+    updateCartQty,
+    removeFromCart,
+    clearCart,
+    menuItems,
+    foodsLoading,
+    foodsError,
+    vendorMenuItems,
+    vendorMenuLoading,
+    vendorMenuError,
+    vendorProfile,
+    orders,
+    ordersLoading,
+    ordersError,
+    fetchFoods,
+    fetchVendorMenu,
+    fetchVendorProfile,
+    fetchCustomerOrders,
+    fetchVendorOrders,
     login,
     register,
     logout,

@@ -5,11 +5,10 @@ import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
 import { Button } from '../../components/common/Button'
 
+const TRACKING_STEPS = ['Pending', 'Accepted', 'Preparing', 'Ready', 'Completed']
+
 export function OrdersView({ onOpenCart, cartCount }) {
-  const { orders, currentUser } = useFoodSync()
-  const customerOrders = orders.filter(
-    (o) => !currentUser || o.customerEmail === currentUser.email || o.customerName === currentUser.fullName
-  )
+  const { orders, ordersLoading, ordersError, fetchCustomerOrders } = useFoodSync()
 
   return (
     <div className="space-y-6">
@@ -17,17 +16,34 @@ export function OrdersView({ onOpenCart, cartCount }) {
         <div>
           <h1 className="font-display text-2xl font-extrabold text-slate-900">My Orders</h1>
           <p className="mt-1 text-sm text-slate-600">
-            Track live order statuses updated by vendors in real time (localStorage prototype).
+            Live order history and status tracking from MongoDB Atlas.
           </p>
         </div>
-        {cartCount > 0 && (
-          <Button variant="primary" size="md" onClick={onOpenCart}>
-            View Active Cart ({cartCount})
+        <div className="flex items-center gap-2.5">
+          <Button variant="secondary" size="sm" onClick={fetchCustomerOrders}>
+            Refresh
           </Button>
-        )}
+          {cartCount > 0 && (
+            <Button variant="primary" size="md" onClick={onOpenCart}>
+              View Active Cart ({cartCount})
+            </Button>
+          )}
+        </div>
       </div>
 
-      {customerOrders.length === 0 ? (
+      {ordersError && (
+        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs text-rose-800">
+          {ordersError}
+        </div>
+      )}
+
+      {ordersLoading ? (
+        <div className="space-y-3">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+          ))}
+        </div>
+      ) : orders.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
           <p className="font-display text-base font-bold text-slate-900">No orders yet</p>
           <p className="mt-1 text-xs text-slate-500">
@@ -35,44 +51,79 @@ export function OrdersView({ onOpenCart, cartCount }) {
           </p>
         </div>
       ) : (
-        <div className="rounded-2xl border border-slate-200 bg-white divide-y divide-slate-100 shadow-xs">
-          {customerOrders.map((order) => (
-            <div
-              key={order.id}
-              className="flex flex-col justify-between gap-3 p-5 sm:flex-row sm:items-center"
-            >
-              <div className="flex items-start gap-3.5">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
-                  <ShoppingBag className="h-5 w-5" />
-                </span>
-                <div>
-                  <p className="text-xs font-semibold text-emerald-700">{order.id}</p>
-                  <p className="text-sm font-bold text-slate-900">
-                    {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
-                  </p>
-                  <p className="text-xs text-slate-500">
-                    {order.vendor} • {order.location} • {order.timeLabel}
-                  </p>
+        <div className="space-y-4">
+          {orders.map((order) => {
+            const currentStepIdx = TRACKING_STEPS.indexOf(order.status)
+            const isTerminalNegative =
+              order.status === 'Rejected' || order.status === 'Cancelled'
+
+            return (
+              <div
+                key={order.id}
+                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+              >
+                <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                  <div className="flex items-start gap-3.5">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                      <ShoppingBag className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-emerald-700">
+                        {order.orderNumber || order.id}
+                      </p>
+                      <p className="text-sm font-bold text-slate-900">
+                        {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {order.vendor} • {order.location} • {order.timeLabel}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 self-end sm:self-center">
+                    <span
+                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                        isTerminalNegative
+                          ? 'bg-rose-50 text-rose-700'
+                          : order.status === 'Completed'
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-amber-50 text-amber-800'
+                      }`}
+                    >
+                      {order.status}
+                    </span>
+                    <span className="font-display text-base font-extrabold text-slate-900">
+                      ${order.total.toFixed(2)}
+                    </span>
+                  </div>
                 </div>
+
+                {/* Order Status Tracking Bar */}
+                {!isTerminalNegative && (
+                  <div className="grid grid-cols-5 gap-1.5 border-t border-slate-100 pt-3">
+                    {TRACKING_STEPS.map((step, idx) => {
+                      const active = currentStepIdx >= idx
+                      return (
+                        <div key={step} className="text-center">
+                          <div
+                            className={`h-1.5 rounded-full transition-colors ${
+                              active ? 'bg-emerald-600' : 'bg-slate-200'
+                            }`}
+                          />
+                          <p
+                            className={`mt-1.5 text-[10px] font-semibold ${
+                              active ? 'text-emerald-800' : 'text-slate-400'
+                            }`}
+                          >
+                            {step}
+                          </p>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
               </div>
-              <div className="flex items-center gap-3 self-end sm:self-center">
-                <span
-                  className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                    order.status === 'Rejected'
-                      ? 'bg-rose-50 text-rose-700'
-                      : order.status === 'Completed'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-amber-50 text-amber-800'
-                  }`}
-                >
-                  {order.status}
-                </span>
-                <span className="font-display text-base font-extrabold text-slate-900">
-                  ${order.total.toFixed(2)}
-                </span>
-              </div>
-            </div>
-          ))}
+            )
+          })}
         </div>
       )}
     </div>

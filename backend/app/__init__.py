@@ -1,0 +1,1 @@
+"""FoodSync FastAPI Backend Package."""

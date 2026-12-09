@@ -26,10 +26,11 @@ export function LoginPage() {
   const [errors, setErrors] = useState({})
   const [authError, setAuthError] = useState('')
   const [notice, setNotice] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const { login } = useFoodSync()
   const navigate = useNavigate()
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
     const nextErrors = {
       email: validateEmail(email),
@@ -44,7 +45,10 @@ export function LoginPage() {
       return
     }
 
-    const result = login({ email, password })
+    setIsSubmitting(true)
+    const result = await login({ email, password })
+    setIsSubmitting(false)
+
     if (!result.ok) {
       setAuthError(result.error)
       setNotice('')
@@ -129,8 +133,14 @@ export function LoginPage() {
           </button>
         </div>
 
-        <Button type="submit" variant="primary" size="lg" className="w-full mt-2">
-          Sign In
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitting}
+          className="w-full mt-2"
+        >
+          {isSubmitting ? 'Signing In...' : 'Sign In'}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>

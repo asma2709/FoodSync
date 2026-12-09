@@ -1,4 +1,5 @@
-import { Check, X, ChefHat, PackageCheck, CheckCircle2 } from 'lucide-react'
+import { useState } from 'react'
+import { Check, X, ChefHat, PackageCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react'
 
 const NEXT_STATUS = {
   Accepted: { next: 'Preparing', label: 'Start Preparing', icon: ChefHat },
@@ -13,31 +14,79 @@ const STATUS_BADGE = {
   Ready: 'bg-emerald-100 text-emerald-800',
   Completed: 'bg-emerald-50 text-emerald-700',
   Rejected: 'bg-rose-100 text-rose-700',
+  Cancelled: 'bg-slate-100 text-slate-600',
 }
 
-export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus }) {
+export function VendorOrdersView({
+  mode = 'active',
+  orders,
+  loading = false,
+  apiError = '',
+  onRefresh,
+  onUpdateOrderStatus,
+}) {
+  const [updatingId, setUpdatingId] = useState('')
+  const [actionError, setActionError] = useState('')
   const isHistory = mode === 'history'
 
   const visibleOrders = orders.filter((o) =>
     isHistory
-      ? ['Completed', 'Rejected'].includes(o.status)
+      ? ['Completed', 'Rejected', 'Cancelled'].includes(o.status)
       : ['Pending', 'Accepted', 'Preparing', 'Ready'].includes(o.status)
   )
 
+  async function handleStatusChange(orderId, nextStatus) {
+    setUpdatingId(orderId)
+    setActionError('')
+    try {
+      await onUpdateOrderStatus(orderId, nextStatus)
+    } catch (err) {
+      setActionError(err.message || 'Failed to update order status.')
+    } finally {
+      setUpdatingId('')
+    }
+  }
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="font-display text-2xl font-extrabold text-slate-900">
-          {isHistory ? 'Order History' : 'Incoming & Active Orders'}
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          {isHistory
-            ? 'Completed and rejected orders across your kitchen shifts.'
-            : 'Accept incoming orders and progress them through Accepted → Preparing → Ready → Completed.'}
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="font-display text-2xl font-extrabold text-slate-900">
+            {isHistory ? 'Order History' : 'Incoming & Active Orders'}
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            {isHistory
+              ? 'Completed, rejected, and cancelled orders from MongoDB Atlas.'
+              : 'Accept incoming orders and progress them through Accepted → Preparing → Ready → Completed.'}
+          </p>
+        </div>
+
+        {onRefresh && (
+          <button
+            type="button"
+            onClick={onRefresh}
+            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:border-emerald-300 cursor-pointer"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            Refresh
+          </button>
+        )}
       </div>
 
-      {visibleOrders.length === 0 ? (
+      {(apiError || actionError) && (
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <span>{apiError || actionError}</span>
+        </div>
+      )}
+
+      {loading ? (
+        <div className="space-y-3">
+          {[1, 2].map((n) => (
+            <div key={n} className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+          ))}
+        </div>
+      ) : visibleOrders.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
           <p className="font-display text-base font-bold text-slate-900">
             {isHistory ? 'No completed orders yet' : 'All caught up! No active orders'}
@@ -53,6 +102,7 @@ export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus 
           {visibleOrders.map((order) => {
             const transition = NEXT_STATUS[order.status]
             const NextIcon = transition?.icon
+            const isBusy = updatingId === order.id
 
             return (
               <div
@@ -63,7 +113,7 @@ export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus 
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="font-display text-sm font-extrabold text-emerald-800">
-                        {order.id}
+                        {order.orderNumber || order.id}
                       </span>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
@@ -84,12 +134,18 @@ export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus 
 
                     <ul className="mt-2 space-y-1 text-xs text-slate-600">
                       {order.items.map((line) => (
-                        <li key={line.name}>
+                        <li key={line.id || line.name}>
                           <span className="font-semibold text-slate-800">{line.qty}×</span>{' '}
                           {line.name}
                         </li>
                       ))}
                     </ul>
+
+                    {order.deliveryNotes && (
+                      <p className="mt-1 text-xs italic text-slate-500">
+                        Note: {order.deliveryNotes}
+                      </p>
+                    )}
                   </div>
 
                   <div className="flex flex-col items-start gap-3 sm:items-end">
@@ -101,16 +157,18 @@ export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus 
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => onUpdateOrderStatus(order.id, 'Rejected')}
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                          disabled={isBusy}
+                          onClick={() => handleStatusChange(order.id, 'Rejected')}
+                          className="inline-flex items-center gap-1 rounded-xl border border-rose-200 px-3.5 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer disabled:opacity-50"
                         >
                           <X className="h-3.5 w-3.5" />
                           Reject
                         </button>
                         <button
                           type="button"
-                          onClick={() => onUpdateOrderStatus(order.id, 'Accepted')}
-                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shadow-xs"
+                          disabled={isBusy}
+                          onClick={() => handleStatusChange(order.id, 'Accepted')}
+                          className="inline-flex items-center gap-1 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shadow-xs disabled:opacity-50"
                         >
                           <Check className="h-3.5 w-3.5" />
                           Accept Order
@@ -121,11 +179,12 @@ export function VendorOrdersView({ mode = 'active', orders, onUpdateOrderStatus 
                     {!isHistory && transition && (
                       <button
                         type="button"
-                        onClick={() => onUpdateOrderStatus(order.id, transition.next)}
-                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shadow-xs"
+                        disabled={isBusy}
+                        onClick={() => handleStatusChange(order.id, transition.next)}
+                        className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-800 cursor-pointer shadow-xs disabled:opacity-50"
                       >
                         <NextIcon className="h-3.5 w-3.5" />
-                        {transition.label}
+                        {isBusy ? 'Updating...' : transition.label}
                       </button>
                     )}
                   </div>

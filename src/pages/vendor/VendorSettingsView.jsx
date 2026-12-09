@@ -5,11 +5,21 @@ import { Button } from '../../components/common/Button'
 export function VendorSettingsView({ settings, onSaveSettings }) {
   const [form, setForm] = useState(settings)
   const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
-    onSaveSettings(form)
-    setSaved(true)
+    setSaving(true)
+    setError('')
+    try {
+      await onSaveSettings(form)
+      setSaved(true)
+    } catch (err) {
+      setError(err.message || 'Failed to save store settings.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -139,17 +149,19 @@ export function VendorSettingsView({ settings, onSaveSettings }) {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
-          {saved ? (
+          {error ? (
+            <span className="text-xs font-semibold text-rose-600">{error}</span>
+          ) : saved ? (
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
               <CheckCircle2 className="h-4 w-4" />
-              Store settings updated in local UI state.
+              Store settings saved to MongoDB Atlas.
             </span>
           ) : (
-            <span className="text-xs text-slate-400">Changes are stored in local frontend state.</span>
+            <span className="text-xs text-slate-400">Synced with your vendor store profile.</span>
           )}
 
-          <Button type="submit" variant="primary" size="md">
-            Save Store Settings
+          <Button type="submit" variant="primary" size="md" disabled={saving}>
+            {saving ? 'Saving...' : 'Save Store Settings'}
           </Button>
         </div>
       </form>

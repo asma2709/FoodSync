@@ -22,3 +22,10 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Backend environment & secrets
+.env
+.env.*
+!.env.example
+.venv/
+__pycache__/

@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { X, Plus, Minus, Trash2, ShoppingBag, CheckCircle2, AlertCircle } from 'lucide-react'
+import { Link, useNavigate } from 'react-router-dom'
+import { X, Plus, Minus, Trash2, ShoppingBag, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
 import { Button } from '../common/Button'
 
 export function CartDrawer({
@@ -15,14 +15,18 @@ export function CartDrawer({
 }) {
   const [orderResult, setOrderResult] = useState(null)
   const [orderError, setOrderError] = useState('')
+  const [submitting, setSubmitting] = useState(false)
+  const navigate = useNavigate()
 
   if (!open) return null
 
   const subtotal = items.reduce((sum, item) => sum + item.price * item.qty, 0)
 
-  function handleCheckout() {
+  async function handleCheckout() {
     setOrderError('')
-    const result = onPlaceOrder()
+    setSubmitting(true)
+    const result = await onPlaceOrder()
+    setSubmitting(false)
     if (!result.ok) {
       setOrderError(result.error)
       return
@@ -68,10 +72,10 @@ export function CartDrawer({
               </span>
               <div>
                 <h3 className="font-display text-lg font-bold text-slate-900">
-                  Order Placed (Prototype)
+                  Order Placed
                 </h3>
                 <p className="mt-1 text-xs text-slate-600">
-                  Sent to {orderResult.map((o) => o.vendor).join(', ')} for{' '}
+                  Persisted in MongoDB Atlas for{' '}
                   <span className="font-semibold">{selectedLocation}</span>.
                 </p>
               </div>
@@ -81,7 +85,7 @@ export function CartDrawer({
                     key={ord.id}
                     className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/70 px-3.5 py-2.5 text-xs"
                   >
-                    <span className="font-bold text-emerald-800">{ord.id}</span>
+                    <span className="font-bold text-emerald-800">{ord.orderNumber}</span>
                     <span className="text-slate-700">{ord.vendor}</span>
                     <span className="font-bold text-slate-900">${ord.total.toFixed(2)}</span>
                   </div>
@@ -172,13 +176,13 @@ export function CartDrawer({
         </div>
 
         {items.length > 0 && !orderResult && (
-          <div className="border-t border-slate-200 bg-slate-50/80 px-6 py-5 space-y-3.5">
+          <div className="border-t border-slate-200 bg-slate-50/80 px-6 py-5 space-y-3">
             <div className="flex items-center justify-between text-xs text-slate-500">
               <span>Delivery Location</span>
               <span className="font-semibold text-slate-800">{selectedLocation}</span>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <span className="font-medium text-slate-600">Total Amount</span>
+              <span className="font-medium text-slate-600">Estimated Total</span>
               <span className="font-display text-lg font-extrabold text-slate-900">
                 ${subtotal.toFixed(2)}
               </span>
@@ -191,12 +195,31 @@ export function CartDrawer({
               </p>
             )}
 
+            <Button
+              variant="primary"
+              size="md"
+              onClick={() => {
+                handleClose()
+                navigate('/dashboard/checkout')
+              }}
+              className="w-full"
+            >
+              Proceed to Checkout
+              <ArrowRight className="h-4 w-4" />
+            </Button>
+
             <div className="flex gap-2.5">
-              <Button variant="secondary" size="md" onClick={onClear} className="flex-1">
-                Clear
+              <Button variant="secondary" size="sm" onClick={onClear} className="flex-1">
+                Clear Cart
               </Button>
-              <Button variant="primary" size="md" onClick={handleCheckout} className="flex-1">
-                Place Order
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleCheckout}
+                disabled={submitting}
+                className="flex-1 border border-emerald-200"
+              >
+                {submitting ? 'Placing...' : 'Quick Place Order'}
               </Button>
             </div>
           </div>

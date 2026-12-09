@@ -18,8 +18,13 @@ export function VendorDashboardPage() {
   const {
     currentUser,
     vendors,
-    menuItems,
+    vendorMenuItems,
+    vendorMenuLoading,
+    vendorMenuError,
     orders,
+    ordersLoading,
+    ordersError,
+    fetchVendorOrders,
     vendorOffers,
     storeSettings,
     addMenuItem,
@@ -33,13 +38,12 @@ export function VendorDashboardPage() {
     saveStoreSettings,
   } = useFoodSync()
 
-  const activeVendorName = currentUser?.vendorName || 'Verdant Kitchen'
+  const activeVendorName = currentUser?.vendorName || storeSettings.storeName || 'Verdant Kitchen'
   const vendorRecord = vendors.find(
     (v) => v.name === activeVendorName || v.email === currentUser?.email
   )
 
   const vendorOrders = orders.filter((o) => o.vendor === activeVendorName)
-  const vendorMenuItems = menuItems.filter((m) => m.vendor === activeVendorName)
 
   const pendingOrdersCount = vendorOrders.filter((o) =>
     ['Pending', 'Accepted', 'Preparing', 'Ready'].includes(o.status)
@@ -56,7 +60,7 @@ export function VendorDashboardPage() {
       <div className="flex flex-1 flex-col min-w-0">
         <VendorNavbar
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
-          storeName={currentUser?.vendorName || storeSettings.storeName}
+          storeName={activeVendorName}
         />
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 max-w-7xl w-full mx-auto space-y-5">
@@ -93,6 +97,8 @@ export function VendorDashboardPage() {
               element={
                 <VendorMenuView
                   menuItems={vendorMenuItems}
+                  loading={vendorMenuLoading}
+                  apiError={vendorMenuError}
                   onAddMenuItem={addMenuItem}
                   onUpdateMenuItem={updateMenuItem}
                   onDeleteMenuItem={deleteMenuItem}
@@ -106,6 +112,9 @@ export function VendorDashboardPage() {
                 <VendorOrdersView
                   mode="active"
                   orders={vendorOrders}
+                  loading={ordersLoading}
+                  apiError={ordersError}
+                  onRefresh={fetchVendorOrders}
                   onUpdateOrderStatus={updateOrderStatus}
                 />
               }
@@ -116,6 +125,9 @@ export function VendorDashboardPage() {
                 <VendorOrdersView
                   mode="history"
                   orders={vendorOrders}
+                  loading={ordersLoading}
+                  apiError={ordersError}
+                  onRefresh={fetchVendorOrders}
                   onUpdateOrderStatus={updateOrderStatus}
                 />
               }

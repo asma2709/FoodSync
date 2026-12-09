@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { SlidersHorizontal, Search } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { SlidersHorizontal, Search, AlertCircle } from 'lucide-react'
 import { FOOD_CATEGORIES } from '../../data/customerDashboardData'
 import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
@@ -21,9 +21,19 @@ export function ExploreFoodView({
   onAddToCart,
   addedIds,
 }) {
-  const { menuItems } = useFoodSync()
+  const { menuItems, foodsLoading, foodsError, fetchFoods } = useFoodSync()
   const [foodType, setFoodType] = useState('All')
   const [budgetMax, setBudgetMax] = useState(Infinity)
+
+  useEffect(() => {
+    fetchFoods({
+      search: searchQuery.trim() || undefined,
+      category: selectedCategory !== 'All' ? selectedCategory : undefined,
+      is_veg: foodType === 'Veg' ? true : foodType === 'Non-Veg' ? false : undefined,
+      max_price: Number.isFinite(budgetMax) ? budgetMax : undefined,
+      available_only: true,
+    })
+  }, [searchQuery, selectedCategory, foodType, budgetMax, fetchFoods])
 
   const filteredItems = menuItems.filter((item) => {
     const matchesSearch =
@@ -133,7 +143,27 @@ export function ExploreFoodView({
       </div>
 
       {/* Results grid */}
-      {filteredItems.length === 0 ? (
+      {foodsError && (
+        <div className="flex items-center gap-2 rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs text-rose-800">
+          <AlertCircle className="h-4 w-4 shrink-0 text-rose-600" />
+          <span>{foodsError}</span>
+        </div>
+      )}
+
+      {foodsLoading ? (
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <div
+              key={n}
+              className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white p-4"
+            >
+              <div className="h-40 rounded-xl bg-slate-100" />
+              <div className="mt-4 h-4 w-2/3 rounded bg-slate-100" />
+              <div className="mt-2 h-3 w-1/2 rounded bg-slate-100" />
+            </div>
+          ))}
+        </div>
+      ) : filteredItems.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
           <p className="font-display text-base font-bold text-slate-900">No matching dishes found</p>
           <p className="mt-1 text-xs text-slate-500">

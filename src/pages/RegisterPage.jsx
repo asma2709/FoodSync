@@ -54,6 +54,7 @@ export function RegisterPage() {
   })
   const [errors, setErrors] = useState({})
   const [submitError, setSubmitError] = useState('')
+  const [isSubmitting, setIsSubmitting] = useState(false)
   const { register } = useFoodSync()
   const navigate = useNavigate()
 
@@ -65,7 +66,7 @@ export function RegisterPage() {
     if (submitError) setSubmitError('')
   }
 
-  function handleSubmit(e) {
+  async function handleSubmit(e) {
     e.preventDefault()
 
     const confirmError = !form.confirmPassword
@@ -90,7 +91,10 @@ export function RegisterPage() {
     const hasError = Object.values(nextErrors).some(Boolean)
     if (hasError) return
 
-    const result = register(form)
+    setIsSubmitting(true)
+    const result = await register(form)
+    setIsSubmitting(false)
+
     if (!result.ok) {
       setSubmitError(result.error)
       return
@@ -255,8 +259,14 @@ export function RegisterPage() {
           </div>
         )}
 
-        <Button type="submit" variant="primary" size="lg" className="w-full mt-2">
-          Create Account
+        <Button
+          type="submit"
+          variant="primary"
+          size="lg"
+          disabled={isSubmitting}
+          className="w-full mt-2"
+        >
+          {isSubmitting ? 'Creating Account...' : 'Create Account'}
           <ArrowRight className="h-4 w-4" />
         </Button>
       </form>

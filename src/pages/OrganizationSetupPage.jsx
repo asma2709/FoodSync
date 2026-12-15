@@ -189,24 +189,24 @@ export function OrganizationSetupPage() {
                       type="button"
                       onClick={() => updateField('orgType', sector.id)}
                       aria-pressed={isSelected}
-                      className={`group relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
+                      className={`group relative flex flex-col items-start rounded-2xl border p-4 text-left transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FC8019]/30 ${
                         isSelected
-                          ? 'border-emerald-600 bg-emerald-50/75 shadow-sm'
-                          : 'border-slate-200 bg-white hover:-translate-y-0.5 hover:border-emerald-300 hover:shadow-xs'
+                          ? 'border-[#FC8019] bg-[#FFF3E8] shadow-sm'
+                          : 'border-[#E9E9EB] bg-white hover:-translate-y-0.5 hover:border-[#FC8019]/50 hover:shadow-xs'
                       }`}
                     >
                       <div className="flex w-full items-center justify-between">
                         <span
                           className={`flex h-9 w-9 items-center justify-center rounded-xl transition-colors ${
                             isSelected
-                              ? 'bg-emerald-700 text-white'
-                              : 'bg-slate-100 text-slate-600 group-hover:bg-emerald-100 group-hover:text-emerald-700'
+                              ? 'bg-[#FC8019] text-white'
+                              : 'bg-[#F8F8F8] text-[#686B78] group-hover:bg-[#FFF3E8] group-hover:text-[#FC8019]'
                           }`}
                         >
                           <Icon className="h-4 w-4" />
                         </span>
                         {isSelected && (
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-700 text-white">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FC8019] text-white">
                             <Check className="h-3 w-3" />
                           </span>
                         )}

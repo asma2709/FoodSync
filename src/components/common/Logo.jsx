@@ -7,7 +7,7 @@ export function Logo({ className = '', dark = false }) {
       className={`inline-flex items-center gap-2.5 group focus:outline-none ${className}`}
       aria-label="FoodSync Home"
     >
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-700 to-emerald-500 shadow-sm shadow-emerald-900/20 transition-transform duration-200 group-hover:scale-105">
+      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#FC8019] to-[#E56E0C] shadow-sm shadow-orange-500/25 transition-transform duration-200 group-hover:scale-105">
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -23,7 +23,7 @@ export function Logo({ className = '', dark = false }) {
           />
           <path
             d="M12 7v4l2.5 2.5"
-            stroke="#FDE68A"
+            stroke="#FFF3E8"
             strokeWidth="2"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -32,10 +32,10 @@ export function Logo({ className = '', dark = false }) {
       </span>
       <span
         className={`font-display text-xl font-extrabold tracking-tight ${
-          dark ? 'text-white' : 'text-slate-900'
+          dark ? 'text-white' : 'text-[#282C3F]'
         }`}
       >
-        Food<span className="text-emerald-600">Sync</span>
+        Food<span className="text-[#FC8019]">Sync</span>
       </span>
     </Link>
   )

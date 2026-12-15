@@ -26,15 +26,14 @@ export function MultiSectorSection() {
   const ActiveIcon = SECTOR_ICONS[current.id] || Building2
 
   return (
-    <section id="sectors" className="bg-white py-20 sm:py-24 border-b border-slate-200/70">
+    <section id="sectors" className="bg-white py-20 sm:py-24 border-b border-[#E9E9EB]">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <SectionHeader
           eyebrow="Multi-Sector Architecture"
-          title="One intelligence core, purpose-built for five industries"
+          title="One food-commerce core, purpose-built for five industries"
           description="FoodSync adapts its compliance rules, portion sizing, and forecasting signals to the exact realities of your environment."
         />
 
-        {/* Sector selector pills */}
         <div className="mt-10 flex flex-wrap items-center justify-center gap-2.5">
           {SECTORS.map((sector) => {
             const Icon = SECTOR_ICONS[sector.id]
@@ -46,8 +45,8 @@ export function MultiSectorSection() {
                 onClick={() => setActiveId(sector.id)}
                 className={`inline-flex items-center gap-2 rounded-2xl px-4 py-2.5 text-sm font-semibold transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-emerald-700 text-white shadow-md shadow-emerald-900/15'
-                    : 'border border-slate-200 bg-slate-50/70 text-slate-700 hover:border-emerald-300 hover:bg-emerald-50/50'
+                    ? 'bg-[#FC8019] text-white shadow-md shadow-orange-500/20'
+                    : 'border border-[#E9E9EB] bg-[#F8F8F8] text-[#282C3F] hover:border-[#FC8019]/50 hover:bg-[#FFF3E8]'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -57,32 +56,31 @@ export function MultiSectorSection() {
           })}
         </div>
 
-        {/* Active sector spotlight */}
-        <div className="mt-10 overflow-hidden rounded-3xl border border-slate-200 bg-gradient-to-br from-emerald-50/60 via-white to-amber-50/40 p-6 sm:p-10 shadow-sm">
+        <div className="mt-10 overflow-hidden rounded-3xl border border-[#E9E9EB] bg-gradient-to-br from-[#FFF3E8]/55 via-white to-[#F8F8F8] p-6 sm:p-10 shadow-sm">
           <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
             <div className="lg:col-span-7">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-700 text-white shadow-sm">
+              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FC8019] text-white shadow-sm">
                 <ActiveIcon className="h-6 w-6" />
               </div>
-              <h3 className="mt-5 font-display text-2xl font-extrabold text-slate-900 sm:text-3xl">
+              <h3 className="mt-5 font-display text-2xl font-extrabold text-[#282C3F] sm:text-3xl">
                 {current.name}: {current.headline}
               </h3>
-              <p className="mt-3 text-base leading-relaxed text-slate-600">
+              <p className="mt-3 text-base leading-relaxed text-[#686B78]">
                 {current.description}
               </p>
 
               <ul className="mt-6 space-y-2.5">
                 {current.features.map((feat) => (
-                  <li key={feat} className="flex items-center gap-2.5 text-sm font-medium text-slate-800">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <li key={feat} className="flex items-center gap-2.5 text-sm font-semibold text-[#282C3F]">
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1BA672]" />
                     {feat}
                   </li>
                 ))}
               </ul>
 
               <div className="mt-8">
-                <Button variant="primary" size="md" to="/request-demo">
-                  Explore {current.name} Solution
+                <Button variant="primary" size="md" to="/register">
+                  Launch {current.name} Workspace
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </div>
@@ -93,12 +91,12 @@ export function MultiSectorSection() {
                 {current.metrics.map((metric) => (
                   <div
                     key={metric.label}
-                    className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs"
+                    className="rounded-2xl border border-[#E9E9EB] bg-white p-6 shadow-xs"
                   >
-                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <p className="text-xs font-bold uppercase tracking-wider text-[#686B78]">
                       {metric.label}
                     </p>
-                    <p className="mt-2 font-display text-4xl font-extrabold text-emerald-700">
+                    <p className="mt-2 font-display text-4xl font-extrabold text-[#FC8019]">
                       {metric.value}
                     </p>
                   </div>

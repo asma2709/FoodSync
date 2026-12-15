@@ -5,7 +5,7 @@ export function SectionHeader({
   title,
   description,
   align = 'center',
-  tone = 'emerald',
+  tone = 'orange',
   className = '',
 }) {
   const alignment = align === 'center' ? 'text-center mx-auto items-center' : 'text-left items-start'
@@ -17,11 +17,11 @@ export function SectionHeader({
           {eyebrow}
         </Badge>
       )}
-      <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-[1.15]">
+      <h2 className="font-display text-3xl sm:text-4xl font-extrabold text-[#282C3F] tracking-tight leading-[1.15]">
         {title}
       </h2>
       {description && (
-        <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed">
+        <p className="mt-4 text-base sm:text-lg text-[#686B78] leading-relaxed">
           {description}
         </p>
       )}

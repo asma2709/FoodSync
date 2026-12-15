@@ -43,7 +43,7 @@ export function OrganizationDashboardPage() {
   ).length
 
   return (
-    <div className="min-h-screen flex bg-[#FAFAF9]">
+    <div className="min-h-screen flex bg-[#F8F8F8]">
       <OrgSidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

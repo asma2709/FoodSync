@@ -34,7 +34,7 @@ export function VendorOverviewView({ orders, menuItems }) {
         </div>
         <Link
           to="/vendor/dashboard/orders"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FC8019] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#E56E0C]"
         >
           Manage Active Orders
           <ArrowRight className="h-3.5 w-3.5" />
@@ -106,7 +106,7 @@ export function VendorOverviewView({ orders, menuItems }) {
                   </span>
                   <div className="flex w-full items-end justify-center h-36">
                     <div
-                      className="w-7 sm:w-10 rounded-t-xl bg-gradient-to-t from-emerald-700 to-emerald-500 transition-all duration-300 hover:from-emerald-800 hover:to-emerald-600"
+                      className="w-7 sm:w-10 rounded-t-xl bg-gradient-to-t from-[#E56E0C] to-[#FC8019] transition-all duration-300"
                       style={{ height: `${heightPct}%` }}
                       title={`${day.label}: $${day.revenue} (${day.orders} orders)`}
                     />
@@ -132,7 +132,7 @@ export function VendorOverviewView({ orders, menuItems }) {
                 <p className="mt-1 text-xs text-slate-500">{slot.volume}</p>
                 <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-200">
                   <div
-                    className="h-full rounded-full bg-emerald-600"
+                    className="h-full rounded-full bg-[#FC8019]"
                     style={{ width: slot.share }}
                   />
                 </div>

@@ -110,26 +110,26 @@ export function GroupPlannerView() {
       {/* Active Group Session Preview */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
         <section className="xl:col-span-7 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
-          <div className="border-b border-slate-100 bg-emerald-900 px-6 py-4 text-white">
+          <div className="border-b border-white/10 bg-[#282C3F] px-6 py-4 text-white">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-200">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#FC8019]">
                   Active Session • {activeCode}
                 </p>
-                <h3 className="font-display text-lg font-bold">{activeTitle}</h3>
+                <h3 className="font-display text-lg font-bold text-white">{activeTitle}</h3>
               </div>
-              <Badge tone="amber" className="bg-amber-400 text-slate-950 border-amber-300">
+              <Badge tone="orange" className="bg-[#FC8019] text-white border-none">
                 <Users className="h-3 w-3" />
                 {GROUP_SESSION_SAMPLE.participants.length} Participants
               </Badge>
             </div>
-            <div className="mt-3 flex flex-wrap gap-4 text-xs text-emerald-100">
+            <div className="mt-3 flex flex-wrap gap-4 text-xs text-[#D4D5D9]">
               <span className="inline-flex items-center gap-1">
-                <MapPin className="h-3.5 w-3.5 text-emerald-300" />
+                <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
                 {GROUP_SESSION_SAMPLE.location}
               </span>
               <span className="inline-flex items-center gap-1">
-                <Clock className="h-3.5 w-3.5 text-emerald-300" />
+                <Clock className="h-3.5 w-3.5 text-[#FC8019]" />
                 {GROUP_SESSION_SAMPLE.deliveryWindow}
               </span>
             </div>

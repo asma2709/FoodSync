@@ -31,10 +31,10 @@ export function VendorAnalyticsView({ menuItems }) {
               key={tf}
               type="button"
               onClick={() => setTimeframe(tf)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize transition-colors cursor-pointer ${
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-bold capitalize transition-colors cursor-pointer ${
                 timeframe === tf
-                  ? 'bg-emerald-700 text-white'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#FC8019] text-white'
+                  : 'text-[#686B78] hover:text-[#282C3F]'
               }`}
             >
               {tf}
@@ -77,7 +77,7 @@ export function VendorAnalyticsView({ menuItems }) {
                 <span className="text-[11px] font-semibold text-slate-500">${point.revenue}</span>
                 <div className="flex w-full items-end justify-center h-40">
                   <div
-                    className="w-7 sm:w-11 rounded-t-xl bg-gradient-to-t from-emerald-700 to-emerald-400 transition-all duration-300"
+                    className="w-7 sm:w-11 rounded-t-xl bg-gradient-to-t from-[#E56E0C] to-[#FC8019] transition-all duration-300"
                     style={{ height: `${pct}%` }}
                     title={`${point.label}: $${point.revenue} (${point.orders} orders)`}
                   />

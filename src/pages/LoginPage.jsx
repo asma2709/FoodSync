@@ -127,7 +127,7 @@ export function LoginPage() {
           <button
             type="button"
             onClick={handleForgotPassword}
-            className="text-xs font-semibold text-emerald-700 hover:text-emerald-800 cursor-pointer focus:outline-none"
+            className="text-xs font-bold text-[#FC8019] hover:text-[#E56E0C] cursor-pointer focus:outline-none"
           >
             Forgot password?
           </button>
@@ -225,11 +225,11 @@ export function LoginPage() {
         Continue with Google
       </button>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-[#686B78]">
         Don&apos;t have an account?{' '}
         <Link
           to="/register"
-          className="font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+          className="font-bold text-[#FC8019] hover:text-[#E56E0C] transition-colors"
         >
           Create an account
         </Link>

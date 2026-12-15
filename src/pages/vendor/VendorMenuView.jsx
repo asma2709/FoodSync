@@ -34,6 +34,7 @@ export function VendorMenuView({
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [actionError, setActionError] = useState('')
+  const [confirmDeleteId, setConfirmDeleteId] = useState(null)
 
   const filteredItems = menuItems.filter((item) => {
     const matchesSearch =
@@ -120,6 +121,7 @@ export function VendorMenuView({
     setActionError('')
     try {
       await onDeleteMenuItem(id)
+      setConfirmDeleteId(null)
     } catch (err) {
       setActionError(err.message || 'Failed to delete item.')
     }
@@ -179,8 +181,8 @@ export function VendorMenuView({
                 onClick={() => setTypeFilter(t)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold cursor-pointer ${
                   typeFilter === t
-                    ? 'bg-slate-900 text-white'
-                    : 'border border-slate-200 bg-white text-slate-700 hover:border-emerald-300'
+                    ? 'bg-[#282C3F] text-white'
+                    : 'border border-[#E9E9EB] bg-white text-[#282C3F] hover:border-[#FC8019]/50'
                 }`}
               >
                 {t}
@@ -189,16 +191,16 @@ export function VendorMenuView({
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-3">
+        <div className="flex flex-wrap gap-2 border-t border-[#E9E9EB] pt-3">
           {MENU_CATEGORIES.map((cat) => (
             <button
               key={cat}
               type="button"
               onClick={() => setCategoryFilter(cat)}
-              className={`rounded-full px-3.5 py-1 text-xs font-semibold cursor-pointer ${
+              className={`rounded-full px-3.5 py-1 text-xs font-bold cursor-pointer ${
                 categoryFilter === cat
-                  ? 'bg-emerald-700 text-white'
-                  : 'bg-slate-100 text-slate-700 hover:bg-emerald-50'
+                  ? 'bg-[#FC8019] text-white'
+                  : 'bg-[#F8F8F8] text-[#282C3F] hover:bg-[#FFF3E8] hover:text-[#FC8019]'
               }`}
             >
               {cat}
@@ -281,8 +283,8 @@ export function VendorMenuView({
                   </button>
                   <button
                     type="button"
-                    onClick={() => handleDelete(item.id)}
-                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 cursor-pointer"
+                    onClick={() => setConfirmDeleteId(item.id)}
+                    className="inline-flex items-center gap-1 rounded-lg border border-rose-200 px-3 py-1.5 text-xs font-semibold text-[#E23744] hover:bg-rose-50 cursor-pointer"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
                     Delete
@@ -435,6 +437,34 @@ export function VendorMenuView({
                 </Button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+      {/* Delete Confirmation Dialog */}
+      {confirmDeleteId && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+          <div
+            className="fixed inset-0 bg-[#282C3F]/50 backdrop-blur-xs"
+            onClick={() => setConfirmDeleteId(null)}
+            aria-hidden="true"
+          />
+          <div className="relative z-10 w-full max-w-sm rounded-3xl border border-[#E9E9EB] bg-white p-6 shadow-2xl">
+            <h3 className="font-display text-lg font-bold text-[#282C3F]">Delete Dish?</h3>
+            <p className="mt-2 text-xs text-[#686B78]">
+              This will permanently remove the dish from your MongoDB Atlas menu.
+            </p>
+            <div className="mt-5 flex justify-end gap-2.5">
+              <Button variant="secondary" size="sm" onClick={() => setConfirmDeleteId(null)}>
+                Cancel
+              </Button>
+              <button
+                type="button"
+                onClick={() => handleDelete(confirmDeleteId)}
+                className="rounded-xl bg-[#E23744] px-4 py-2 text-xs font-bold text-white hover:bg-rose-700 cursor-pointer"
+              >
+                Confirm Delete
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { ToastContainer } from '../components/common/ToastContainer'
 import {
   INITIAL_ORG_PROFILE,
   INITIAL_ORG_LOCATIONS,
@@ -161,6 +162,19 @@ export function FoodSyncProvider({ children }) {
   const [orders, setOrders] = useState([])
   const [ordersLoading, setOrdersLoading] = useState(false)
   const [ordersError, setOrdersError] = useState('')
+  const [toasts, setToasts] = useState([])
+
+  const dismissToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id))
+  }, [])
+
+  const showToast = useCallback((message, type = 'success') => {
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`
+    setToasts((prev) => [...prev.slice(-3), { id, message, type }])
+    setTimeout(() => {
+      setToasts((prev) => prev.filter((t) => t.id !== id))
+    }, 3500)
+  }, [])
 
   useEffect(() => {
     try {
@@ -179,14 +193,15 @@ export function FoodSyncProvider({ children }) {
   }, [cartItems])
 
   // --- Cart Actions ---
-  function addToCart(item) {
+  function addToCart(item, qtyToAdd = 1) {
     setCartItems((prev) => {
       const existing = prev.find((c) => c.id === item.id)
       if (existing) {
-        return prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + 1 } : c))
+        return prev.map((c) => (c.id === item.id ? { ...c, qty: c.qty + qtyToAdd } : c))
       }
-      return [...prev, { ...item, qty: 1 }]
+      return [...prev, { ...item, qty: qtyToAdd }]
     })
+    showToast(`Added "${item.name}" to your cart`)
   }
 
   function updateCartQty(id, nextQty) {
@@ -693,6 +708,7 @@ export function FoodSyncProvider({ children }) {
     fetchVendorProfile,
     fetchCustomerOrders,
     fetchVendorOrders,
+    showToast,
     login,
     register,
     logout,
@@ -722,7 +738,12 @@ export function FoodSyncProvider({ children }) {
     saveOrgSettings,
   }
 
-  return <FoodSyncContext.Provider value={value}>{children}</FoodSyncContext.Provider>
+  return (
+    <FoodSyncContext.Provider value={value}>
+      {children}
+      <ToastContainer toasts={toasts} onDismiss={dismissToast} />
+    </FoodSyncContext.Provider>
+  )
 }
 
 export function useFoodSync() {

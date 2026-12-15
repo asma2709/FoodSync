@@ -30,22 +30,22 @@ export function CustomerSidebar({ mobileOpen, onClose }) {
   const { logout } = useFoodSync()
 
   const linkClasses = ({ isActive }) =>
-    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-all ${
+    `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
       isActive
-        ? 'bg-emerald-700 text-white shadow-sm shadow-emerald-900/15'
-        : 'text-slate-600 hover:bg-emerald-50/80 hover:text-emerald-800'
+        ? 'bg-[#FC8019] text-white shadow-sm shadow-orange-500/20'
+        : 'text-[#686B78] hover:bg-[#FFF3E8] hover:text-[#FC8019]'
     }`
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-white border-r border-slate-200/80 px-4 py-5">
+    <div className="flex h-full flex-col justify-between bg-white border-r border-[#E9E9EB] px-4 py-5">
       <div>
-        <div className="flex items-center justify-between px-2 pb-6 border-b border-slate-100">
+        <div className="flex items-center justify-between px-2 pb-6 border-b border-[#E9E9EB]">
           <Logo />
           {onClose && (
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100 lg:hidden"
+              className="rounded-lg p-1.5 text-[#686B78] hover:bg-[#F8F8F8] lg:hidden"
               aria-label="Close sidebar"
             >
               <X className="h-5 w-5" />
@@ -72,7 +72,7 @@ export function CustomerSidebar({ mobileOpen, onClose }) {
         </nav>
       </div>
 
-      <div className="border-t border-slate-100 pt-4">
+      <div className="border-t border-[#E9E9EB] pt-4">
         <button
           type="button"
           onClick={() => {
@@ -80,7 +80,7 @@ export function CustomerSidebar({ mobileOpen, onClose }) {
             logout()
             navigate('/login')
           }}
-          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium text-rose-600 transition-colors hover:bg-rose-50 cursor-pointer"
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold text-[#E23744] transition-colors hover:bg-rose-50 cursor-pointer"
         >
           <LogOut className="h-4 w-4 shrink-0" />
           <span>Logout</span>
@@ -91,14 +91,12 @@ export function CustomerSidebar({ mobileOpen, onClose }) {
 
   return (
     <>
-      {/* Desktop fixed sidebar */}
       <aside className="hidden lg:block lg:w-64 lg:shrink-0">{sidebarContent}</aside>
 
-      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-slate-950/40 backdrop-blur-xs"
+            className="fixed inset-0 bg-[#282C3F]/50 backdrop-blur-xs"
             onClick={onClose}
             aria-hidden="true"
           />

@@ -31,7 +31,7 @@ export function OrgOverviewView({ locations, vendors, members, services, orders 
 
         <Link
           to="/organization/dashboard/approvals"
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-800"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-[#FC8019] px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors hover:bg-[#E56E0C]"
         >
           Review Vendor Approvals
           <ArrowRight className="h-3.5 w-3.5" />
@@ -117,7 +117,7 @@ export function OrgOverviewView({ locations, vendors, members, services, orders 
                 </div>
 
                 <div className="text-left sm:text-right">
-                  <p className="font-display text-base font-extrabold text-emerald-700">
+                  <p className="font-display text-base font-extrabold text-[#FC8019]">
                     {loc.dailyOrders} orders/day
                   </p>
                 </div>

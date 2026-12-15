@@ -1,14 +1,17 @@
 const TONES = {
-  emerald: 'bg-emerald-50 text-emerald-800 border-emerald-200/80',
-  amber: 'bg-amber-50 text-amber-800 border-amber-200/80',
-  slate: 'bg-slate-100 text-slate-700 border-slate-200',
-  dark: 'bg-slate-900 text-white border-slate-800',
+  emerald: 'bg-[#E8F8F1] text-[#1BA672] border-[#1BA672]/25',
+  orange: 'bg-[#FFF3E8] text-[#FC8019] border-[#FC8019]/25',
+  amber: 'bg-[#FFF3E8] text-[#E56E0C] border-[#FC8019]/25',
+  slate: 'bg-[#F8F8F8] text-[#686B78] border-[#E9E9EB]',
+  dark: 'bg-[#282C3F] text-white border-[#282C3F]',
 }
 
-export function Badge({ children, tone = 'emerald', className = '' }) {
+export function Badge({ children, tone = 'orange', className = '' }) {
   return (
     <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide ${TONES[tone]} ${className}`}
+      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold tracking-wide ${
+        TONES[tone] || TONES.orange
+      } ${className}`}
     >
       {children}
     </span>

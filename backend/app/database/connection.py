@@ -43,6 +43,7 @@ async def connect_to_mongo() -> None:
             "The API will run, but database operations will fail until MongoDB is reachable.",
             type(exc).__name__,
         )
+        await client.close()
         db_manager.client = None
         db_manager.database = None
 

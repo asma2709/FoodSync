@@ -1,8 +1,9 @@
 import { useState } from 'react'
-import { ShoppingBag, Tag, Copy, Check, UserCircle, MapPin, ShieldCheck } from 'lucide-react'
+import { ShoppingBag, Tag, Copy, Check, UserCircle, MapPin, ShieldCheck, RefreshCw } from 'lucide-react'
 import { SPECIAL_OFFERS } from '../../data/customerDashboardData'
 import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
+import { FoodDetailModal } from '../../components/dashboard/FoodDetailModal'
 import { Button } from '../../components/common/Button'
 
 const TRACKING_STEPS = ['Pending', 'Accepted', 'Preparing', 'Ready', 'Completed']
@@ -14,13 +15,14 @@ export function OrdersView({ onOpenCart, cartCount }) {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="font-display text-2xl font-extrabold text-slate-900">My Orders</h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <h1 className="font-display text-2xl font-extrabold text-[#282C3F]">My Orders</h1>
+          <p className="mt-1 text-sm text-[#686B78]">
             Live order history and status tracking from MongoDB Atlas.
           </p>
         </div>
         <div className="flex items-center gap-2.5">
           <Button variant="secondary" size="sm" onClick={fetchCustomerOrders}>
+            <RefreshCw className="h-3.5 w-3.5" />
             Refresh
           </Button>
           {cartCount > 0 && (
@@ -32,7 +34,7 @@ export function OrdersView({ onOpenCart, cartCount }) {
       </div>
 
       {ordersError && (
-        <div className="rounded-2xl border border-rose-200 bg-rose-50/80 p-4 text-xs text-rose-800">
+        <div className="rounded-2xl border border-[#E23744]/25 bg-rose-50/80 p-4 text-xs font-medium text-[#E23744]">
           {ordersError}
         </div>
       )}
@@ -40,13 +42,13 @@ export function OrdersView({ onOpenCart, cartCount }) {
       {ordersLoading ? (
         <div className="space-y-3">
           {[1, 2].map((n) => (
-            <div key={n} className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div key={n} className="h-32 animate-pulse rounded-2xl border border-[#E9E9EB] bg-white" />
           ))}
         </div>
       ) : orders.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center">
-          <p className="font-display text-base font-bold text-slate-900">No orders yet</p>
-          <p className="mt-1 text-xs text-slate-500">
+        <div className="rounded-2xl border border-[#E9E9EB] bg-white p-10 text-center">
+          <p className="font-display text-base font-bold text-[#282C3F]">No orders yet</p>
+          <p className="mt-1 text-xs text-[#686B78]">
             Add meals from Explore Food and place an order to see it tracked here.
           </p>
         </div>
@@ -60,58 +62,57 @@ export function OrdersView({ onOpenCart, cartCount }) {
             return (
               <div
                 key={order.id}
-                className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs space-y-4"
+                className="rounded-2xl border border-[#E9E9EB] bg-white p-5 shadow-xs space-y-4"
               >
                 <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                   <div className="flex items-start gap-3.5">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-700">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF3E8] text-[#FC8019]">
                       <ShoppingBag className="h-5 w-5" />
                     </span>
                     <div>
-                      <p className="text-xs font-bold text-emerald-700">
+                      <p className="text-xs font-bold text-[#FC8019]">
                         {order.orderNumber || order.id}
                       </p>
-                      <p className="text-sm font-bold text-slate-900">
+                      <p className="text-sm font-bold text-[#282C3F]">
                         {order.items.map((i) => `${i.qty}× ${i.name}`).join(', ')}
                       </p>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#686B78]">
                         {order.vendor} • {order.location} • {order.timeLabel}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-3 self-end sm:self-center">
                     <span
-                      className={`rounded-full px-3 py-1 text-xs font-semibold ${
+                      className={`rounded-full px-3 py-1 text-xs font-bold ${
                         isTerminalNegative
-                          ? 'bg-rose-50 text-rose-700'
+                          ? 'bg-rose-50 text-[#E23744]'
                           : order.status === 'Completed'
-                            ? 'bg-emerald-50 text-emerald-700'
-                            : 'bg-amber-50 text-amber-800'
+                            ? 'bg-[#E8F8F1] text-[#1BA672]'
+                            : 'bg-[#FFF3E8] text-[#FC8019]'
                       }`}
                     >
                       {order.status}
                     </span>
-                    <span className="font-display text-base font-extrabold text-slate-900">
+                    <span className="font-display text-base font-extrabold text-[#282C3F]">
                       ${order.total.toFixed(2)}
                     </span>
                   </div>
                 </div>
 
-                {/* Order Status Tracking Bar */}
                 {!isTerminalNegative && (
-                  <div className="grid grid-cols-5 gap-1.5 border-t border-slate-100 pt-3">
+                  <div className="grid grid-cols-5 gap-1.5 border-t border-[#E9E9EB] pt-3">
                     {TRACKING_STEPS.map((step, idx) => {
                       const active = currentStepIdx >= idx
                       return (
                         <div key={step} className="text-center">
                           <div
                             className={`h-1.5 rounded-full transition-colors ${
-                              active ? 'bg-emerald-600' : 'bg-slate-200'
+                              active ? 'bg-[#1BA672]' : 'bg-[#E9E9EB]'
                             }`}
                           />
                           <p
-                            className={`mt-1.5 text-[10px] font-semibold ${
-                              active ? 'text-emerald-800' : 'text-slate-400'
+                            className={`mt-1.5 text-[10px] font-bold ${
+                              active ? 'text-[#1BA672]' : 'text-[#93959F]'
                             }`}
                           >
                             {step}
@@ -132,13 +133,14 @@ export function OrdersView({ onOpenCart, cartCount }) {
 
 export function FavoritesView({ onAddToCart, addedIds }) {
   const { menuItems } = useFoodSync()
+  const [selectedFood, setSelectedFood] = useState(null)
   const favorites = menuItems.slice(0, 3)
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-slate-900">Favorites</h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <h1 className="font-display text-2xl font-extrabold text-[#282C3F]">Favorites</h1>
+        <p className="mt-1 text-sm text-[#686B78]">
           Your saved go-to meals for quick reordering.
         </p>
       </div>
@@ -149,15 +151,23 @@ export function FavoritesView({ onAddToCart, addedIds }) {
             key={item.id}
             item={item}
             onAddToCart={onAddToCart}
+            onSelect={setSelectedFood}
             isAdded={addedIds.includes(item.id)}
           />
         ))}
       </div>
+
+      <FoodDetailModal
+        item={selectedFood}
+        onClose={() => setSelectedFood(null)}
+        onAddToCart={onAddToCart}
+      />
     </div>
   )
 }
 
 export function OffersView() {
+  const { showToast } = useFoodSync()
   const [copiedCode, setCopiedCode] = useState('')
 
   function handleCopy(code) {
@@ -165,15 +175,16 @@ export function OffersView() {
     if (navigator.clipboard) {
       navigator.clipboard.writeText(code).catch(() => {})
     }
+    showToast(`Promo code ${code} copied to clipboard`)
   }
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-slate-900">
+        <h1 className="font-display text-2xl font-extrabold text-[#282C3F]">
           Today&apos;s Special Offers
         </h1>
-        <p className="mt-1 text-sm text-slate-600">
+        <p className="mt-1 text-sm text-[#686B78]">
           Member perks and campus/corporate meal discounts.
         </p>
       </div>
@@ -184,22 +195,22 @@ export function OffersView() {
           return (
             <div
               key={offer.id}
-              className="flex flex-col justify-between rounded-2xl border border-amber-200/80 bg-gradient-to-br from-amber-50/70 via-white to-white p-6 shadow-xs"
+              className="flex flex-col justify-between rounded-2xl border border-[#FC8019]/25 bg-gradient-to-br from-[#FFF3E8] via-white to-white p-6 shadow-xs"
             >
               <div>
                 <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-800">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-bold text-[#FC8019]">
                     <Tag className="h-3.5 w-3.5" />
                     {offer.code}
                   </span>
-                  <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-semibold text-amber-900">
+                  <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#282C3F] border border-[#E9E9EB]">
                     {offer.badge}
                   </span>
                 </div>
-                <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+                <h2 className="mt-3 font-display text-lg font-bold text-[#282C3F]">
                   {offer.title}
                 </h2>
-                <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+                <p className="mt-1.5 text-xs leading-relaxed text-[#686B78]">
                   {offer.description}
                 </p>
               </div>
@@ -207,11 +218,11 @@ export function OffersView() {
               <button
                 type="button"
                 onClick={() => handleCopy(offer.code)}
-                className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-800 transition-colors hover:border-emerald-300 hover:text-emerald-800 cursor-pointer"
+                className="mt-5 inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#E9E9EB] bg-white px-4 py-2 text-xs font-bold text-[#282C3F] transition-colors hover:border-[#FC8019] hover:text-[#FC8019] cursor-pointer"
               >
                 {isCopied ? (
                   <>
-                    <Check className="h-3.5 w-3.5 text-emerald-700" />
+                    <Check className="h-3.5 w-3.5 text-[#1BA672]" />
                     Copied {offer.code}
                   </>
                 ) : (
@@ -240,50 +251,50 @@ export function ProfileView({ selectedLocation }) {
   return (
     <div className="space-y-6 max-w-3xl">
       <div>
-        <h1 className="font-display text-2xl font-extrabold text-slate-900">Profile</h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Manage your FoodSync member preferences and dietary guardrails.
+        <h1 className="font-display text-2xl font-extrabold text-[#282C3F]">Profile &amp; Preferences</h1>
+        <p className="mt-1 text-sm text-[#686B78]">
+          Manage your FoodSync member details, delivery location, and dietary guardrails.
         </p>
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs space-y-6">
-        <div className="flex items-center gap-4 border-b border-slate-100 pb-5">
-          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-700 font-display text-lg font-bold text-white">
+      <div className="rounded-2xl border border-[#E9E9EB] bg-white p-6 shadow-xs space-y-6">
+        <div className="flex items-center gap-4 border-b border-[#E9E9EB] pb-5">
+          <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FC8019] font-display text-lg font-bold text-white">
             {initials}
           </span>
           <div>
-            <h2 className="font-display text-lg font-bold text-slate-900">
+            <h2 className="font-display text-lg font-bold text-[#282C3F]">
               {currentUser?.fullName || 'Aarav Sharma'}
             </h2>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[#686B78]">
               {currentUser?.email || 'customer@foodsync.io'} • Customer Member
             </p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 text-sm">
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <MapPin className="h-3.5 w-3.5 text-emerald-700" />
-              Active Location
+          <div className="rounded-xl border border-[#E9E9EB] bg-[#F8F8F8] p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#686B78]">
+              <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
+              Active Delivery Address
             </p>
-            <p className="mt-1 font-semibold text-slate-900">{selectedLocation}</p>
+            <p className="mt-1 font-bold text-[#282C3F]">{selectedLocation}</p>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <ShieldCheck className="h-3.5 w-3.5 text-emerald-700" />
-              Dietary Profile
+          <div className="rounded-xl border border-[#E9E9EB] bg-[#F8F8F8] p-4">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#686B78]">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#1BA672]" />
+              Dietary Guardrails
             </p>
-            <p className="mt-1 font-semibold text-slate-900">High-Protein • Nut-Free</p>
+            <p className="mt-1 font-bold text-[#282C3F]">High-Protein • Nut-Free</p>
           </div>
 
-          <div className="rounded-xl border border-slate-200/80 bg-slate-50/70 p-4 sm:col-span-2">
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-500">
-              <UserCircle className="h-3.5 w-3.5 text-emerald-700" />
+          <div className="rounded-xl border border-[#E9E9EB] bg-[#F8F8F8] p-4 sm:col-span-2">
+            <p className="flex items-center gap-1.5 text-xs font-bold text-[#686B78]">
+              <UserCircle className="h-3.5 w-3.5 text-[#FC8019]" />
               Default Daily Meal Stipend
             </p>
-            <p className="mt-1 font-semibold text-slate-900">$15.00 / workday</p>
+            <p className="mt-1 font-bold text-[#282C3F]">$15.00 / workday</p>
           </div>
         </div>
       </div>

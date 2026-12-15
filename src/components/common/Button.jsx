@@ -2,17 +2,17 @@ import { Link } from 'react-router-dom'
 
 const VARIANTS = {
   primary:
-    'bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm shadow-emerald-900/15 active:scale-[0.98]',
+    'bg-[#FC8019] text-white hover:bg-[#E56E0C] shadow-sm shadow-orange-500/20 active:scale-[0.98]',
   secondary:
-    'bg-white text-slate-900 border border-slate-200 hover:border-emerald-300 hover:bg-emerald-50/50 shadow-xs active:scale-[0.98]',
+    'bg-white text-[#282C3F] border border-[#E9E9EB] hover:border-[#FC8019]/50 hover:bg-[#FFF3E8]/50 shadow-xs active:scale-[0.98]',
   amber:
-    'bg-amber-500 text-slate-950 hover:bg-amber-400 shadow-sm shadow-amber-900/10 active:scale-[0.98]',
+    'bg-[#282C3F] text-white hover:bg-[#1C1F2B] shadow-sm active:scale-[0.98]',
   ghost:
-    'text-slate-700 hover:text-emerald-700 hover:bg-emerald-50/70',
+    'text-[#282C3F] hover:text-[#FC8019] hover:bg-[#FFF3E8]/70',
 }
 
 const SIZES = {
-  sm: 'px-3.5 py-2 text-xs font-semibold rounded-lg',
+  sm: 'px-3.5 py-2 text-xs font-semibold rounded-xl',
   md: 'px-5 py-2.5 text-sm font-semibold rounded-xl',
   lg: 'px-6 py-3.5 text-sm sm:text-base font-semibold rounded-xl',
 }
@@ -26,7 +26,7 @@ export function Button({
   className = '',
   ...props
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/40 ${VARIANTS[variant]} ${SIZES[size]} ${className}`
+  const classes = `inline-flex items-center justify-center gap-2 transition-all duration-200 cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FC8019]/40 disabled:opacity-60 disabled:cursor-not-allowed ${VARIANTS[variant] || VARIANTS.primary} ${SIZES[size] || SIZES.md} ${className}`
 
   if (to) {
     return (

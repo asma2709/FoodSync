@@ -6,7 +6,7 @@ const FOOTER_COLUMNS = [
   {
     title: 'Platform',
     links: [
-      { label: 'Food Discovery', href: '#discovery' },
+      { label: 'Explore Food', href: '#discovery' },
       { label: 'AI Food Assistant', href: '#ai-assistant' },
       { label: 'Group Food Planner', href: '#group-planner' },
       { label: 'Vendor Demand AI', href: '#vendor-intelligence' },
@@ -22,34 +22,34 @@ const FOOTER_COLUMNS = [
     ],
   },
   {
-    title: 'Company',
+    title: 'Portals',
     links: [
-      { label: 'How It Works', href: '#how-it-works' },
-      { label: 'Request a Demo', to: '/request-demo' },
-      { label: 'Partner With Us', to: '/request-demo' },
-      { label: 'Sign In', to: '/login' },
+      { label: 'Customer Sign In', to: '/login' },
+      { label: 'Create Account', to: '/register' },
+      { label: 'Organization Setup', to: '/organization/setup' },
+      { label: 'Request Demo', to: '/request-demo' },
     ],
   },
 ]
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-800 bg-slate-950 text-slate-300">
+    <footer className="bg-[#1C1F2B] text-[#D4D5D9]">
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-4 space-y-5">
             <Logo dark />
-            <p className="max-w-sm text-sm leading-relaxed text-slate-400">
-              AI-powered multi-sector food intelligence and management—connecting smart discovery,
-              dietary compliance, group planning, and zero-waste demand forecasting.
+            <p className="max-w-sm text-sm leading-relaxed text-[#93959F]">
+              Modern multi-sector food commerce and intelligence—unifying curated meals, group
+              ordering, and zero-waste kitchen forecasting.
             </p>
-            <div className="flex flex-wrap items-center gap-4 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-4 text-xs text-[#93959F]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-emerald-400" />
+                <ShieldCheck className="h-4 w-4 text-[#FC8019]" />
                 HACCP &amp; Allergen Ready
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <MapPin className="h-4 w-4 text-emerald-400" />
+                <MapPin className="h-4 w-4 text-[#FC8019]" />
                 Multi-Region Cloud
               </span>
             </div>
@@ -58,7 +58,7 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-5">
             {FOOTER_COLUMNS.map((col) => (
               <div key={col.title}>
-                <h3 className="text-xs font-semibold uppercase tracking-wider text-white">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-white">
                   {col.title}
                 </h3>
                 <ul className="mt-4 space-y-2.5 text-sm">
@@ -67,14 +67,14 @@ export function Footer() {
                       {link.to ? (
                         <Link
                           to={link.to}
-                          className="text-slate-400 transition-colors hover:text-emerald-400"
+                          className="text-[#93959F] transition-colors hover:text-[#FC8019]"
                         >
                           {link.label}
                         </Link>
                       ) : (
                         <a
                           href={link.href}
-                          className="text-slate-400 transition-colors hover:text-emerald-400"
+                          className="text-[#93959F] transition-colors hover:text-[#FC8019]"
                         >
                           {link.label}
                         </a>
@@ -87,27 +87,27 @@ export function Footer() {
           </div>
 
           <div className="lg:col-span-3">
-            <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5">
-              <h3 className="text-sm font-semibold text-white">Ready to modernize dining?</h3>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
-                Schedule a tailored walkthrough for your campus, hospital, office, or kitchen network.
+            <div className="rounded-2xl border border-white/10 bg-[#282C3F] p-5">
+              <h3 className="text-sm font-bold text-white">Launch FoodSync for your team</h3>
+              <p className="mt-1.5 text-xs leading-relaxed text-[#D4D5D9]">
+                Onboard your campus, hospital, office, or culinary kitchen in minutes.
               </p>
               <Link
-                to="/request-demo"
-                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-500"
+                to="/register"
+                className="mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#FC8019] px-4 py-2.5 text-xs font-bold text-white transition-colors hover:bg-[#E56E0C]"
               >
-                Book Sector Demo
+                Get Started Free
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
-              <div className="mt-3 flex items-center gap-2 text-xs text-slate-400">
-                <Mail className="h-3.5 w-3.5 text-slate-500" />
+              <div className="mt-3 flex items-center gap-2 text-xs text-[#93959F]">
+                <Mail className="h-3.5 w-3.5" />
                 <span>hello@foodsync.io</span>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-slate-800/80 pt-8 text-xs text-slate-500 sm:flex-row">
+        <div className="mt-12 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#93959F] sm:flex-row">
           <p>© {new Date().getFullYear()} FoodSync Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <span>Privacy Policy</span>

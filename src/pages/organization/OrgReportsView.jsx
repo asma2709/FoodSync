@@ -30,8 +30,8 @@ export function OrgReportsView({ locations, vendors }) {
               key={tf}
               type="button"
               onClick={() => setTimeframe(tf)}
-              className={`rounded-lg px-3.5 py-1.5 text-xs font-semibold capitalize cursor-pointer ${
-                timeframe === tf ? 'bg-emerald-700 text-white' : 'text-slate-600'
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-bold capitalize cursor-pointer ${
+                timeframe === tf ? 'bg-[#FC8019] text-white' : 'text-[#686B78]'
               }`}
             >
               {tf}
@@ -62,7 +62,7 @@ export function OrgReportsView({ locations, vendors }) {
                 <span className="text-[11px] font-semibold text-slate-500">{pt.orders}</span>
                 <div className="flex w-full items-end justify-center h-36">
                   <div
-                    className="w-7 sm:w-11 rounded-t-xl bg-gradient-to-t from-emerald-700 to-emerald-400"
+                    className="w-7 sm:w-11 rounded-t-xl bg-gradient-to-t from-[#E56E0C] to-[#FC8019]"
                     style={{ height: `${pct}%` }}
                   />
                 </div>

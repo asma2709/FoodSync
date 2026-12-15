@@ -131,17 +131,17 @@ export function RegisterPage() {
                   type="button"
                   onClick={() => updateField('accountType', type.id)}
                   aria-pressed={selected}
-                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#FC8019]/30 ${
                     selected
-                      ? 'border-emerald-600 bg-emerald-50/80 shadow-xs'
-                      : 'border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50'
+                      ? 'border-[#FC8019] bg-[#FFF3E8] shadow-xs'
+                      : 'border-[#E9E9EB] bg-white hover:border-[#FC8019]/50 hover:bg-[#F8F8F8]'
                   }`}
                 >
                   <span
                     className={`flex h-7 w-7 items-center justify-center rounded-lg ${
                       selected
-                        ? 'bg-emerald-700 text-white'
-                        : 'bg-slate-100 text-slate-600'
+                        ? 'bg-[#FC8019] text-white'
+                        : 'bg-[#F8F8F8] text-[#686B78]'
                     }`}
                   >
                     <Icon className="h-3.5 w-3.5" />
@@ -271,11 +271,11 @@ export function RegisterPage() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600">
+      <p className="mt-6 text-center text-sm text-[#686B78]">
         Already have an account?{' '}
         <Link
           to="/login"
-          className="font-semibold text-emerald-700 hover:text-emerald-800 transition-colors"
+          className="font-bold text-[#FC8019] hover:text-[#E56E0C] transition-colors"
         >
           Sign in
         </Link>

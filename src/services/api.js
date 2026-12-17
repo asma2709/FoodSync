@@ -93,3 +93,8 @@ export const ordersApi = {
   updateStatus: (id, status) =>
     request(`/api/orders/${id}/status`, { method: 'PATCH', body: { status } }),
 }
+
+export const aiApi = {
+  recommend: (payload) =>
+    request('/api/ai/recommendations', { method: 'POST', body: payload }),
+}

@@ -93,7 +93,12 @@ export function CustomerDashboardPage() {
             />
             <Route
               path="assistant"
-              element={<AiAssistantView onAddToCart={addToCart} />}
+              element={
+                <AiAssistantView
+                  onAddToCart={addToCart}
+                  selectedLocation={selectedLocation}
+                />
+              }
             />
             <Route path="group-planner" element={<GroupPlannerView />} />
             <Route

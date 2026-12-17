@@ -14,6 +14,7 @@ from app.models.food import ensure_food_indexes
 from app.models.order import ensure_order_indexes
 from app.models.user import ensure_user_indexes
 from app.models.vendor import ensure_vendor_indexes
+from app.routers.ai import router as ai_router
 from app.routers.auth import router as auth_router
 from app.routers.foods import router as foods_router
 from app.routers.health import router as health_router
@@ -98,6 +99,7 @@ app.include_router(auth_router)
 app.include_router(vendors_router)
 app.include_router(foods_router)
 app.include_router(orders_router)
+app.include_router(ai_router)
 
 
 @app.get("/", tags=["Root"], summary="Root Endpoint")

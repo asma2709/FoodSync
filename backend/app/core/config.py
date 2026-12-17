@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     # CORS
     FRONTEND_URL: str = "http://localhost:5173,https://foodsync-seven.vercel.app"
 
+    # Optional AI Provider (Gemini)
+    GEMINI_API_KEY: str = ""
+    AI_MODEL: str = "gemini-2.5-flash"
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",

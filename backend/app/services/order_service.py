@@ -115,7 +115,7 @@ async def create_orders_from_checkout(
             "organization_name": (
                 payload.organization_name.strip()
                 if payload.organization_name
-                else (current_user.organization_name or "Meridian Multi-Sector Campus")
+                else (current_user.organization_name or "Kovai Multi-Sector Hub, Coimbatore")
             ),
             "location": payload.location.strip(),
             "delivery_notes": payload.delivery_notes.strip(),

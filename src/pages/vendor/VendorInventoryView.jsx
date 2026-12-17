@@ -1,5 +1,6 @@
 import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react'
 import { LOW_STOCK_ALERTS } from '../../data/vendorDashboardData'
+import { formatINR } from '../../utils/currency'
 
 export function VendorInventoryView({ menuItems, onToggleAvailability }) {
   const availableItems = menuItems.filter((i) => i.available)
@@ -66,7 +67,7 @@ export function VendorInventoryView({ menuItems, onToggleAvailability }) {
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{item.name}</p>
                     <p className="text-xs text-slate-500">
-                      {item.category} • ${item.price.toFixed(2)}
+                      {item.category} • {formatINR(item.price)}
                     </p>
                   </div>
                 </div>

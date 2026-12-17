@@ -38,7 +38,7 @@ export function VendorDashboardPage() {
     saveStoreSettings,
   } = useFoodSync()
 
-  const activeVendorName = currentUser?.vendorName || storeSettings.storeName || 'Verdant Kitchen'
+  const activeVendorName = currentUser?.vendorName || storeSettings.storeName || 'Kovai Spice Kitchen'
   const vendorRecord = vendors.find(
     (v) => v.name === activeVendorName || v.email === currentUser?.email
   )

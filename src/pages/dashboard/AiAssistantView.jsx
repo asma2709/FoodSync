@@ -1,25 +1,27 @@
 import { useState } from 'react'
-import { Bot, Sparkles, DollarSign, Info, Send } from 'lucide-react'
-import { AI_PREFERENCES, CUSTOMER_FOOD_ITEMS } from '../../data/customerDashboardData'
+import { Bot, Sparkles, IndianRupee, Info, Send } from 'lucide-react'
+import { AI_PREFERENCES } from '../../data/customerDashboardData'
+import { useFoodSync } from '../../context/FoodSyncContext'
 import { Badge } from '../../components/common/Badge'
 import { Button } from '../../components/common/Button'
+import { formatINR } from '../../utils/currency'
 
 export function AiAssistantView({ onAddToCart }) {
-  const [budget, setBudget] = useState('12')
+  const { menuItems } = useFoodSync()
+  const [budget, setBudget] = useState('150')
   const [selectedPref, setSelectedPref] = useState(AI_PREFERENCES[0])
   const [customNote, setCustomNote] = useState('')
 
-  const numericBudget = Math.max(5, Number(budget) || 12)
+  const numericBudget = Math.max(40, Number(budget) || 150)
 
-  // Filter sample catalog purely for static UI demo preview
-  const sampleMatches = CUSTOMER_FOOD_ITEMS.filter((item) => {
+  const sampleMatches = menuItems.filter((item) => {
     if (!item.available || item.price > numericBudget) return false
     if (selectedPref === 'Vegetarian') return item.isVeg
-    if (selectedPref === 'Under 500 kcal') return item.calories <= 500
+    if (selectedPref === 'Under ₹100') return item.price <= 100
     if (selectedPref === 'Quick Prep (<10m)') {
       return parseInt(item.prepTime, 10) <= 10
     }
-    return parseInt(item.protein, 10) >= 25
+    return parseInt(item.protein, 10) >= 20
   }).slice(0, 3)
 
   return (
@@ -55,15 +57,15 @@ export function AiAssistantView({ onAddToCart }) {
               htmlFor="ai-budget"
               className="block text-xs font-semibold uppercase tracking-wide text-slate-700"
             >
-              Target Budget (USD)
+              Target Budget (INR)
             </label>
             <div className="relative mt-2">
-              <DollarSign className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <IndianRupee className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-slate-400" />
               <input
                 id="ai-budget"
                 type="number"
-                min={5}
-                max={30}
+                min={30}
+                max={1000}
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
                 className="w-full rounded-xl border border-slate-200 py-2.5 pr-3 pl-9 text-sm font-semibold text-slate-900 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
@@ -119,7 +121,7 @@ export function AiAssistantView({ onAddToCart }) {
             {/* User sample bubble */}
             <div className="ml-auto max-w-md rounded-2xl rounded-tr-sm bg-[#FC8019] px-4 py-3 text-sm font-medium">
               Show me <strong>{selectedPref}</strong> options under{' '}
-              <strong>${numericBudget.toFixed(2)}</strong>
+              <strong>{formatINR(numericBudget)}</strong>
               {customNote ? ` (${customNote})` : ''}.
             </div>
 
@@ -131,8 +133,8 @@ export function AiAssistantView({ onAddToCart }) {
 
               {sampleMatches.length === 0 ? (
                 <p className="text-sm text-slate-300">
-                  No sample dishes matched under ${numericBudget.toFixed(2)} for &ldquo;
-                  {selectedPref}&rdquo;. Try increasing the budget to $12+.
+                  No sample dishes matched under {formatINR(numericBudget)} for &ldquo;
+                  {selectedPref}&rdquo;. Try increasing the budget to ₹150+.
                 </p>
               ) : (
                 <div className="space-y-3">
@@ -150,7 +152,7 @@ export function AiAssistantView({ onAddToCart }) {
                       </div>
                       <div className="flex items-center gap-3 self-end sm:self-center">
                         <span className="font-display text-sm font-bold text-emerald-400">
-                          ${meal.price.toFixed(2)}
+                          {formatINR(meal.price)}
                         </span>
                         <Button
                           variant="primary"

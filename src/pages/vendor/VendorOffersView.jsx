@@ -53,7 +53,7 @@ export function VendorOffersView({ offers, onAddOffer, onToggleOffer, onDeleteOf
               type="text"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. 15% Off Healthy Wraps"
+              placeholder="e.g. 15% Off South Indian Meals"
               className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none"
             />
           </div>
@@ -65,7 +65,7 @@ export function VendorOffersView({ offers, onAddOffer, onToggleOffer, onDeleteOf
                 type="text"
                 value={form.code}
                 onChange={(e) => setForm({ ...form, code: e.target.value })}
-                placeholder="WRAP15"
+                placeholder="KOVAI15"
                 className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm uppercase focus:border-emerald-600 focus:outline-none"
               />
             </div>

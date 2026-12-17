@@ -43,7 +43,7 @@ export function CustomerNavbar({
   const { currentUser, locations, logout } = useFoodSync()
 
   const activeLocations = locations.filter((l) => l.active)
-  const initials = (currentUser?.fullName || 'Aarav Sharma')
+  const initials = (currentUser?.fullName || 'Karthik Subramanian')
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || '')
@@ -154,7 +154,7 @@ export function CustomerNavbar({
                 {initials}
               </span>
               <span className="hidden sm:block text-xs font-bold text-[#282C3F]">
-                {currentUser?.fullName?.split(' ')[0] || 'Aarav'}
+                {currentUser?.fullName?.split(' ')[0] || 'Karthik'}
               </span>
               <ChevronDown className="h-3.5 w-3.5 text-[#686B78]" />
             </button>
@@ -163,7 +163,7 @@ export function CustomerNavbar({
               <div className="absolute right-0 mt-2 w-52 rounded-2xl border border-[#E9E9EB] bg-white p-2 shadow-xl text-xs">
                 <div className="border-b border-[#E9E9EB] px-3 py-2">
                   <p className="font-bold text-[#282C3F]">
-                    {currentUser?.fullName || 'Aarav Sharma'}
+                    {currentUser?.fullName || 'Karthik Subramanian'}
                   </p>
                   <p className="text-[#686B78] truncate">{currentUser?.email}</p>
                 </div>

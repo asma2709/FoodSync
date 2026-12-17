@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Check, X, ChefHat, PackageCheck, CheckCircle2, AlertCircle, RefreshCw } from 'lucide-react'
+import { formatINR } from '../../utils/currency'
 
 const NEXT_STATUS = {
   Accepted: { next: 'Preparing', label: 'Start Preparing', icon: ChefHat },
@@ -150,7 +151,7 @@ export function VendorOrdersView({
 
                   <div className="flex flex-col items-start gap-3 sm:items-end">
                     <span className="font-display text-xl font-extrabold text-slate-900">
-                      ${order.total.toFixed(2)}
+                      {formatINR(order.total)}
                     </span>
 
                     {!isHistory && order.status === 'Pending' && (

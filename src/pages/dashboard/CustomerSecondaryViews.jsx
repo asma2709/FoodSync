@@ -5,6 +5,7 @@ import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
 import { FoodDetailModal } from '../../components/dashboard/FoodDetailModal'
 import { Button } from '../../components/common/Button'
+import { formatINR } from '../../utils/currency'
 
 const TRACKING_STEPS = ['Pending', 'Accepted', 'Preparing', 'Ready', 'Completed']
 
@@ -94,7 +95,7 @@ export function OrdersView({ onOpenCart, cartCount }) {
                       {order.status}
                     </span>
                     <span className="font-display text-base font-extrabold text-[#282C3F]">
-                      ${order.total.toFixed(2)}
+                      {formatINR(order.total)}
                     </span>
                   </div>
                 </div>
@@ -242,7 +243,7 @@ export function OffersView() {
 
 export function ProfileView({ selectedLocation }) {
   const { currentUser } = useFoodSync()
-  const initials = (currentUser?.fullName || 'Aarav Sharma')
+  const initials = (currentUser?.fullName || 'Karthik Subramanian')
     .split(/\s+/)
     .slice(0, 2)
     .map((w) => w[0]?.toUpperCase() || '')
@@ -264,7 +265,7 @@ export function ProfileView({ selectedLocation }) {
           </span>
           <div>
             <h2 className="font-display text-lg font-bold text-[#282C3F]">
-              {currentUser?.fullName || 'Aarav Sharma'}
+              {currentUser?.fullName || 'Karthik Subramanian'}
             </h2>
             <p className="text-xs text-[#686B78]">
               {currentUser?.email || 'customer@foodsync.io'} • Customer Member
@@ -286,7 +287,7 @@ export function ProfileView({ selectedLocation }) {
               <ShieldCheck className="h-3.5 w-3.5 text-[#1BA672]" />
               Dietary Guardrails
             </p>
-            <p className="mt-1 font-bold text-[#282C3F]">High-Protein • Nut-Free</p>
+            <p className="mt-1 font-bold text-[#282C3F]">Vegetarian • Tiffin &amp; Meals</p>
           </div>
 
           <div className="rounded-xl border border-[#E9E9EB] bg-[#F8F8F8] p-4 sm:col-span-2">
@@ -294,7 +295,7 @@ export function ProfileView({ selectedLocation }) {
               <UserCircle className="h-3.5 w-3.5 text-[#FC8019]" />
               Default Daily Meal Stipend
             </p>
-            <p className="mt-1 font-bold text-[#282C3F]">$15.00 / workday</p>
+            <p className="mt-1 font-bold text-[#282C3F]">₹150 / workday</p>
           </div>
         </div>
       </div>

@@ -9,7 +9,7 @@ class FoodItemCreate(BaseModel):
 
     name: str = Field(..., min_length=2, max_length=140)
     description: str = Field(..., min_length=4, max_length=600)
-    price: float = Field(..., gt=0, le=5000)
+    price: float = Field(..., gt=0, le=50000)
     category: str = Field(..., min_length=2, max_length=60)
     is_veg: bool = True
     prep_time: str = Field(default="12 min", max_length=40)
@@ -34,7 +34,7 @@ class FoodItemUpdate(BaseModel):
 
     name: Optional[str] = Field(default=None, min_length=2, max_length=140)
     description: Optional[str] = Field(default=None, min_length=4, max_length=600)
-    price: Optional[float] = Field(default=None, gt=0, le=5000)
+    price: Optional[float] = Field(default=None, gt=0, le=50000)
     category: Optional[str] = Field(default=None, min_length=2, max_length=60)
     is_veg: Optional[bool] = None
     prep_time: Optional[str] = Field(default=None, max_length=40)

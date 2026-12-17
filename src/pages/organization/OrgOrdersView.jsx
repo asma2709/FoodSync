@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { formatINR } from '../../utils/currency'
 
 export function OrgOrdersView({ orders, locations, vendors }) {
   const [locationFilter, setLocationFilter] = useState('All')
@@ -25,7 +26,7 @@ export function OrgOrdersView({ orders, locations, vendors }) {
         </div>
 
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-bold text-emerald-900">
-          Filtered Total: ${totalAmount.toFixed(2)} ({filtered.length} orders)
+          Filtered Total: {formatINR(totalAmount)} ({filtered.length} orders)
         </div>
       </div>
 
@@ -114,7 +115,7 @@ export function OrgOrdersView({ orders, locations, vendors }) {
                       </span>
                     </td>
                     <td className="py-3.5 px-5 text-right font-display text-sm font-extrabold text-slate-900">
-                      ${o.total.toFixed(2)}
+                      {formatINR(o.total)}
                     </td>
                   </tr>
                 ))

@@ -5,6 +5,7 @@ import {
   REVENUE_SERIES_WEEKLY,
   PEAK_HOURS,
 } from '../../data/vendorDashboardData'
+import { formatINR } from '../../utils/currency'
 
 export function VendorAnalyticsView({ menuItems }) {
   const [timeframe, setTimeframe] = useState('weekly')
@@ -58,7 +59,7 @@ export function VendorAnalyticsView({ menuItems }) {
                 {timeframe === 'weekly' ? 'Weekly' : 'Daily'} Revenue &amp; Order Trends
               </h2>
               <p className="text-xs text-slate-500">
-                Total: ${totalPeriodRevenue.toLocaleString()} across {totalPeriodOrders} sample orders
+                Total: {formatINR(totalPeriodRevenue)} across {totalPeriodOrders} sample orders
               </p>
             </div>
           </div>
@@ -74,12 +75,12 @@ export function VendorAnalyticsView({ menuItems }) {
             const pct = Math.round((point.revenue / maxRevenue) * 100)
             return (
               <div key={point.label} className="flex h-full flex-col items-center justify-end gap-2">
-                <span className="text-[11px] font-semibold text-slate-500">${point.revenue}</span>
+                <span className="text-[11px] font-semibold text-slate-500">{formatINR(point.revenue)}</span>
                 <div className="flex w-full items-end justify-center h-40">
                   <div
                     className="w-7 sm:w-11 rounded-t-xl bg-gradient-to-t from-[#E56E0C] to-[#FC8019] transition-all duration-300"
                     style={{ height: `${pct}%` }}
-                    title={`${point.label}: $${point.revenue} (${point.orders} orders)`}
+                    title={`${point.label}: ${formatINR(point.revenue)} (${point.orders} orders)`}
                   />
                 </div>
                 <span className="text-xs font-semibold text-slate-700">{point.label}</span>
@@ -113,7 +114,7 @@ export function VendorAnalyticsView({ menuItems }) {
                 <div className="text-right shrink-0">
                   <p className="text-sm font-bold text-slate-900">{dish.ordersToday} orders</p>
                   <p className="text-xs text-emerald-700">
-                    ${(dish.ordersToday * dish.price).toFixed(0)} est.
+                    {formatINR(dish.ordersToday * dish.price)} est.
                   </p>
                 </div>
               </div>

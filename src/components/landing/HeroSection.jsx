@@ -60,7 +60,7 @@ export function HeroSection() {
               <div className="flex items-center gap-2 border-b border-[#E9E9EB] px-3 py-2 sm:border-b-0 sm:border-r sm:py-0">
                 <MapPin className="h-4 w-4 shrink-0 text-[#FC8019]" />
                 <span className="text-xs font-bold text-[#282C3F] whitespace-nowrap">
-                  TechPark &amp; Hubs
+                  Coimbatore, Tamil Nadu
                 </span>
               </div>
               <div className="relative flex-1">
@@ -69,7 +69,7 @@ export function HeroSection() {
                   type="search"
                   value={heroQuery}
                   onChange={(e) => setHeroQuery(e.target.value)}
-                  placeholder="Search for bowls, salmon, tofu, or kitchens..."
+                  placeholder="Search for Idli, Masala Dosa, Biryani, or kitchens..."
                   className="w-full bg-transparent py-2 pr-3 pl-9 text-sm text-[#282C3F] placeholder:text-[#93959F] focus:outline-none"
                 />
               </div>

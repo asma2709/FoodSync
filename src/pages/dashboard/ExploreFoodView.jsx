@@ -4,12 +4,13 @@ import { FOOD_CATEGORIES } from '../../data/customerDashboardData'
 import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
 import { FoodDetailModal } from '../../components/dashboard/FoodDetailModal'
+import { formatINR } from '../../utils/currency'
 
 const BUDGET_FILTERS = [
   { label: 'Any Price', max: Infinity },
-  { label: 'Under $10', max: 10 },
-  { label: 'Under $12', max: 12 },
-  { label: 'Under $15', max: 15 },
+  { label: 'Under ₹100', max: 100 },
+  { label: 'Under ₹150', max: 150 },
+  { label: 'Under ₹250', max: 250 },
 ]
 
 const TYPE_FILTERS = ['All', 'Veg', 'Non-Veg']
@@ -103,7 +104,7 @@ export function ExploreFoodView({
               onSearchChange(e.target.value)
               setShowSuggestions(true)
             }}
-            placeholder="Search for dishes or kitchens..."
+            placeholder="Search Idli, Dosa, Biryani, or kitchens..."
             className="w-full rounded-xl border border-[#E9E9EB] bg-white py-2.5 pr-3.5 pl-10 text-sm text-[#282C3F] placeholder:text-[#93959F] focus:border-[#FC8019] focus:outline-none focus:ring-2 focus:ring-[#FC8019]/20"
           />
 
@@ -120,7 +121,7 @@ export function ExploreFoodView({
                   className="flex w-full items-center justify-between px-4 py-2.5 text-left text-xs hover:bg-[#FFF3E8] cursor-pointer"
                 >
                   <span className="font-semibold text-[#282C3F] truncate">{s.name}</span>
-                  <span className="ml-2 font-bold text-[#FC8019]">${s.price.toFixed(2)}</span>
+                  <span className="ml-2 font-bold text-[#FC8019]">{formatINR(s.price)}</span>
                 </button>
               ))}
             </div>

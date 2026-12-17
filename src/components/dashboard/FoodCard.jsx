@@ -1,4 +1,5 @@
 import { Star, Clock, Plus, Check } from 'lucide-react'
+import { formatINR } from '../../utils/currency'
 
 export function FoodCard({ item, onAddToCart, onSelect, isAdded = false }) {
   return (
@@ -80,7 +81,7 @@ export function FoodCard({ item, onAddToCart, onSelect, isAdded = false }) {
 
         <div className="mt-auto flex items-center justify-between border-t border-[#E9E9EB] pt-3.5 mt-4">
           <span className="font-display text-lg font-extrabold text-[#282C3F]">
-            ${item.price.toFixed(2)}
+            {formatINR(item.price)}
           </span>
 
           <button

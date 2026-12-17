@@ -19,6 +19,7 @@ import { useFoodSync } from '../../context/FoodSyncContext'
 import { FoodCard } from '../../components/dashboard/FoodCard'
 import { FoodDetailModal } from '../../components/dashboard/FoodDetailModal'
 import { Badge } from '../../components/common/Badge'
+import { formatINR } from '../../utils/currency'
 
 export function OverviewView({
   selectedLocation,
@@ -62,7 +63,7 @@ export function OverviewView({
               Customer Workspace
             </Badge>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
-              What&apos;s on your mind, {currentUser?.fullName?.split(' ')[0] || 'Aarav'}?
+              What&apos;s on your mind, {currentUser?.fullName?.split(' ')[0] || 'Karthik'}?
             </h1>
             <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#D4D5D9]">
               <MapPin className="h-4 w-4 text-[#FC8019] shrink-0" />
@@ -77,7 +78,7 @@ export function OverviewView({
                 type="search"
                 value={searchQuery}
                 onChange={(e) => onSearchChange(e.target.value)}
-                placeholder="Quick search bowls, salads, kitchens..."
+                placeholder="Quick search Idli, Dosa, Biryani, or kitchens..."
                 className="w-full rounded-2xl border border-white/15 bg-white py-3 pr-4 pl-10 text-sm text-[#282C3F] placeholder:text-[#93959F] shadow-md focus:outline-none focus:ring-2 focus:ring-[#FC8019]"
               />
             </div>
@@ -269,7 +270,7 @@ export function OverviewView({
                     {order.status}
                   </span>
                   <span className="font-display text-sm font-extrabold text-[#282C3F]">
-                    ${order.total.toFixed(2)}
+                    {formatINR(order.total)}
                   </span>
                 </div>
               </div>

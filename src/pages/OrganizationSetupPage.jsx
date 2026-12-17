@@ -238,7 +238,7 @@ export function OrganizationSetupPage() {
                 label="Organization Name"
                 value={form.orgName}
                 onChange={(e) => updateField('orgName', e.target.value)}
-                placeholder="e.g. Metro Health Systems"
+                placeholder="e.g. PSG & Kovai Dining Hub"
                 icon={Building2}
                 error={errors.orgName}
                 required
@@ -250,7 +250,7 @@ export function OrganizationSetupPage() {
                 type="email"
                 value={form.orgEmail}
                 onChange={(e) => updateField('orgEmail', e.target.value)}
-                placeholder="ops@organization.com"
+                placeholder="ops@kovaihub.in"
                 icon={Mail}
                 error={errors.orgEmail}
                 required
@@ -261,7 +261,7 @@ export function OrganizationSetupPage() {
                 label="Primary Location"
                 value={form.location}
                 onChange={(e) => updateField('location', e.target.value)}
-                placeholder="City, State / Region"
+                placeholder="RS Puram, Coimbatore, Tamil Nadu"
                 icon={MapPin}
                 error={errors.location}
                 required

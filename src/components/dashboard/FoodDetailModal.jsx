@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { X, Star, Clock, Flame, Plus, Minus, ShoppingBag, Store } from 'lucide-react'
 import { Button } from '../common/Button'
+import { formatINR } from '../../utils/currency'
 
 export function FoodDetailModal({ item, onClose, onAddToCart }) {
   const [quantity, setQuantity] = useState(1)
@@ -93,7 +94,7 @@ export function FoodDetailModal({ item, onClose, onAddToCart }) {
             </div>
 
             <span className="font-display text-xl font-extrabold text-[#282C3F] shrink-0">
-              ${item.price.toFixed(2)}
+              {formatINR(item.price)}
             </span>
           </div>
 
@@ -157,7 +158,7 @@ export function FoodDetailModal({ item, onClose, onAddToCart }) {
             >
               <ShoppingBag className="h-4 w-4" />
               {item.available
-                ? `Add to Cart • $${(item.price * quantity).toFixed(2)}`
+                ? `Add to Cart • ${formatINR(item.price * quantity)}`
                 : 'Currently Sold Out'}
             </Button>
           </div>

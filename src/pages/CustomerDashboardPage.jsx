@@ -31,7 +31,7 @@ export function CustomerDashboardPage() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedLocation, setSelectedLocation] = useState(
-    activeLocations[0]?.name || 'TechPark Building 4'
+    activeLocations[0]?.name || 'RS Puram, Coimbatore, Tamil Nadu'
   )
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [cartOpen, setCartOpen] = useState(false)

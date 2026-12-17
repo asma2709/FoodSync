@@ -1,14 +1,23 @@
 import { useState } from 'react'
 import { Plus, Search, Pencil, Trash2, X, Clock, AlertCircle } from 'lucide-react'
 import { Button } from '../../components/common/Button'
+import { formatINR } from '../../utils/currency'
 
-const MENU_CATEGORIES = ['All', 'Bowls', 'Salads', 'Wraps', 'Hot Meals', 'Smoothies']
+const MENU_CATEGORIES = [
+  'All',
+  'Tiffin & Idli',
+  'Dosa & Roast',
+  'Meals & Rice',
+  'Biryani & Non-Veg',
+  'Parotta & Sides',
+  'Beverages',
+]
 
 const EMPTY_FORM = {
   name: '',
   description: '',
   price: '',
-  category: 'Bowls',
+  category: 'Tiffin & Idli',
   isVeg: true,
   prepTime: '12 min',
   stockQuantity: '25',
@@ -243,7 +252,7 @@ export function VendorMenuView({
                   {item.category} • {item.isVeg ? 'Veg' : 'Non-Veg'}
                 </span>
                 <span className="absolute top-3 right-3 rounded-full bg-slate-950/85 px-2.5 py-1 text-xs font-bold text-white">
-                  ${item.price.toFixed(2)}
+                  {formatINR(item.price)}
                 </span>
               </div>
 
@@ -325,7 +334,7 @@ export function VendorMenuView({
                   type="text"
                   value={form.name}
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
-                  placeholder="e.g. Roasted Quinoa Harvest Bowl"
+                  placeholder="e.g. Madurai Ghee Roast"
                   className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none"
                 />
               </div>
@@ -343,14 +352,14 @@ export function VendorMenuView({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700">Price ($) *</label>
+                  <label className="block text-xs font-semibold text-slate-700">Price (₹) *</label>
                   <input
                     type="number"
-                    step="0.25"
-                    min="0.5"
+                    step="1"
+                    min="1"
                     value={form.price}
                     onChange={(e) => setForm({ ...form, price: e.target.value })}
-                    placeholder="11.50"
+                    placeholder="95"
                     className="mt-1 w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-emerald-600 focus:outline-none"
                   />
                 </div>

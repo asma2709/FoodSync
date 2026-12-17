@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { X, Plus, Minus, Trash2, ShoppingBag, CheckCircle2, AlertCircle, ArrowRight } from 'lucide-react'
 import { Button } from '../common/Button'
+import { formatINR } from '../../utils/currency'
 
 export function CartDrawer({
   open,
@@ -88,7 +89,7 @@ export function CartDrawer({
                   >
                     <span className="font-bold text-[#1BA672]">{ord.orderNumber}</span>
                     <span className="text-[#282C3F] font-medium">{ord.vendor}</span>
-                    <span className="font-bold text-[#282C3F]">${ord.total.toFixed(2)}</span>
+                    <span className="font-bold text-[#282C3F]">{formatINR(ord.total)}</span>
                   </div>
                 ))}
               </div>
@@ -166,7 +167,7 @@ export function CartDrawer({
                         </button>
                       </div>
                       <span className="text-xs font-extrabold text-[#282C3F]">
-                        ${(item.price * item.qty).toFixed(2)}
+                        {formatINR(item.price * item.qty)}
                       </span>
                     </div>
                   </div>
@@ -190,7 +191,7 @@ export function CartDrawer({
               <div className="flex justify-between border-t border-[#E9E9EB] pt-2 text-sm">
                 <span className="font-bold text-[#282C3F]">To Pay</span>
                 <span className="font-display text-lg font-extrabold text-[#282C3F]">
-                  ${subtotal.toFixed(2)}
+                  {formatINR(subtotal)}
                 </span>
               </div>
             </div>

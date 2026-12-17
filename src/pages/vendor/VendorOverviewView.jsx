@@ -10,6 +10,7 @@ import {
 } from 'lucide-react'
 import { StatCard } from '../../components/vendor/StatCard'
 import { REVENUE_SERIES_WEEKLY, PEAK_HOURS } from '../../data/vendorDashboardData'
+import { formatINR } from '../../utils/currency'
 
 export function VendorOverviewView({ orders, menuItems }) {
   const pendingCount = orders.filter((o) =>
@@ -45,8 +46,8 @@ export function VendorOverviewView({ orders, menuItems }) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         <StatCard
           title="Order Revenue"
-          value={`$${totalRevenue.toFixed(2)}`}
-          subtitle="From shared frontend orders"
+          value={formatINR(totalRevenue)}
+          subtitle="From shared orders"
           icon={DollarSign}
           tone="emerald"
         />
@@ -102,13 +103,13 @@ export function VendorOverviewView({ orders, menuItems }) {
               return (
                 <div key={day.label} className="flex h-full flex-col items-center justify-end gap-2">
                   <span className="text-[11px] font-semibold text-slate-500">
-                    ${day.revenue}
+                    {formatINR(day.revenue)}
                   </span>
                   <div className="flex w-full items-end justify-center h-36">
                     <div
                       className="w-7 sm:w-10 rounded-t-xl bg-gradient-to-t from-[#E56E0C] to-[#FC8019] transition-all duration-300"
                       style={{ height: `${heightPct}%` }}
-                      title={`${day.label}: $${day.revenue} (${day.orders} orders)`}
+                      title={`${day.label}: ${formatINR(day.revenue)} (${day.orders} orders)`}
                     />
                   </div>
                   <span className="text-xs font-semibold text-slate-700">{day.label}</span>
@@ -180,7 +181,7 @@ export function VendorOverviewView({ orders, menuItems }) {
                     {order.status}
                   </span>
                   <span className="font-display text-sm font-bold text-slate-900">
-                    ${order.total.toFixed(2)}
+                    {formatINR(order.total)}
                   </span>
                 </div>
               </div>
@@ -216,7 +217,7 @@ export function VendorOverviewView({ orders, menuItems }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-xs font-bold text-slate-900">{item.name}</p>
                   <p className="text-[11px] text-slate-500">
-                    {item.ordersToday} orders today • ${item.price.toFixed(2)}
+                    {item.ordersToday} orders today • {formatINR(item.price)}
                   </p>
                 </div>
               </div>

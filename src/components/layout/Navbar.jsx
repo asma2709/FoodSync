@@ -21,7 +21,7 @@ export function Navbar() {
           <Logo />
           <div className="hidden xl:flex items-center gap-1.5 rounded-full border border-[#E9E9EB] bg-[#F8F8F8] px-3 py-1.5 text-xs font-medium text-[#282C3F]">
             <MapPin className="h-3.5 w-3.5 text-[#FC8019]" />
-            <span>Multi-Sector Dining Hubs</span>
+            <span>Coimbatore, Tamil Nadu</span>
           </div>
         </div>
 

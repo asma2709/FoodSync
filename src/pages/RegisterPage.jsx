@@ -163,7 +163,7 @@ export function RegisterPage() {
           label="Full Name"
           value={form.fullName}
           onChange={(e) => updateField('fullName', e.target.value)}
-          placeholder="Jordan Patel"
+          placeholder="Karthik Subramanian"
           icon={User}
           autoComplete="name"
           error={errors.fullName}
@@ -177,7 +177,7 @@ export function RegisterPage() {
             type="email"
             value={form.email}
             onChange={(e) => updateField('email', e.target.value)}
-            placeholder="jordan@company.com"
+            placeholder="karthik@kovai.in"
             icon={Mail}
             autoComplete="email"
             error={errors.email}
@@ -190,7 +190,7 @@ export function RegisterPage() {
             type="tel"
             value={form.phone}
             onChange={(e) => updateField('phone', e.target.value)}
-            placeholder="+1 (555) 234-5678"
+            placeholder="+91 98422 12345"
             icon={Phone}
             autoComplete="tel"
             error={errors.phone}

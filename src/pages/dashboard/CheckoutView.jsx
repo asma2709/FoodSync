@@ -11,6 +11,7 @@ import {
 } from 'lucide-react'
 import { useFoodSync } from '../../context/FoodSyncContext'
 import { Button } from '../../components/common/Button'
+import { formatINR } from '../../utils/currency'
 
 export function CheckoutView({ selectedLocation, onLocationChange }) {
   const {
@@ -80,7 +81,7 @@ export function CheckoutView({ selectedLocation, onLocationChange }) {
                   {ord.status}
                 </span>
                 <span className="font-display text-sm font-extrabold text-[#282C3F]">
-                  ${ord.total.toFixed(2)}
+                  {formatINR(ord.total)}
                 </span>
               </div>
             </div>
@@ -189,7 +190,7 @@ export function CheckoutView({ selectedLocation, onLocationChange }) {
                       <div className="min-w-0">
                         <p className="truncate font-bold text-[#282C3F]">{item.name}</p>
                         <p className="text-[#686B78]">
-                          {item.vendor} • ${item.price.toFixed(2)} each
+                          {item.vendor} • {formatINR(item.price)} each
                         </p>
                       </div>
                     </div>
@@ -233,7 +234,7 @@ export function CheckoutView({ selectedLocation, onLocationChange }) {
                 <div className="flex justify-between text-[#686B78]">
                   <span>Item Total</span>
                   <span className="font-semibold text-[#282C3F]">
-                    ${estimatedSubtotal.toFixed(2)}
+                    {formatINR(estimatedSubtotal)}
                   </span>
                 </div>
                 <div className="flex justify-between text-[#686B78]">
@@ -251,7 +252,7 @@ export function CheckoutView({ selectedLocation, onLocationChange }) {
 
               <div className="flex items-center justify-between text-base font-extrabold text-[#282C3F]">
                 <span>To Pay</span>
-                <span className="font-display text-xl">${estimatedSubtotal.toFixed(2)}</span>
+                <span className="font-display text-xl">{formatINR(estimatedSubtotal)}</span>
               </div>
 
               <div className="flex items-start gap-2 rounded-xl border border-[#FC8019]/25 bg-[#FFF3E8] p-3 text-xs text-[#282C3F]">

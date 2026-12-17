@@ -19,7 +19,63 @@ from app.schemas.ai import (
 
 logger = logging.getLogger(__name__)
 
-NON_VEG_KEYWORDS = ("chicken", "mutton", "fish", "prawn", "egg", "meat", "beef", "pork")
+NON_VEG_KEYWORDS = (
+    "chicken",
+    "mutton",
+    "fish",
+    "prawn",
+    "egg",
+    "meat",
+    "beef",
+    "pork",
+    "lamb",
+    "seafood",
+    "crab",
+    "keema",
+    "omelette",
+    "non-veg",
+    "non veg",
+)
+VEG_BEVERAGE_KEYWORDS = (
+    "coffee",
+    "kaapi",
+    "tea",
+    "chai",
+    "juice",
+    "lassi",
+    "buttermilk",
+    "milkshake",
+    "smoothie",
+    "lemonade",
+    "soda",
+    "rose milk",
+    "badam milk",
+)
+SEARCH_STOP_WORDS = {
+    "want",
+    "need",
+    "show",
+    "give",
+    "best",
+    "good",
+    "food",
+    "dish",
+    "dishes",
+    "meal",
+    "meals",
+    "under",
+    "with",
+    "for",
+    "and",
+    "the",
+    "please",
+    "some",
+    "like",
+    "something",
+    "find",
+    "suggest",
+    "recommend",
+}
 
 
 def _parse_int(value: str | int, default: int = 0) -> int:
@@ -29,12 +85,70 @@ def _parse_int(value: str | int, default: int = 0) -> int:
     return int(match.group()) if match else default
 
 
+def _food_text(food: dict[str, Any]) -> str:
+    tags = " ".join(food.get("dietary_tags", []))
+    return f"{food.get('name', '')} {food.get('description', '')} {food.get('category', '')} {tags}".lower()
+
+
 def _is_strictly_veg(food: dict[str, Any]) -> bool:
     """Enforce strict vegetarian check on both boolean flag and dish text."""
     if not bool(food.get("is_veg", False)):
         return False
-    haystack = f"{food.get('name', '')} {food.get('description', '')}".lower()
+    haystack = _food_text(food)
     return not any(word in haystack for word in NON_VEG_KEYWORDS)
+
+
+def _is_strictly_non_veg(food: dict[str, Any]) -> bool:
+    """Enforce strict non-vegetarian check and exclude vegetarian beverages."""
+    if bool(food.get("is_veg", False)):
+        return False
+    haystack = _food_text(food)
+    has_non_veg_marker = any(word in haystack for word in NON_VEG_KEYWORDS)
+    category_lower = str(food.get("category", "")).lower()
+    if not has_non_veg_marker:
+        if "beverage" in category_lower or any(bev in haystack for bev in VEG_BEVERAGE_KEYWORDS):
+            return False
+        tags_lower = [str(t).lower() for t in food.get("dietary_tags", [])]
+        if any(t in ("vegetarian", "veg", "pure veg") for t in tags_lower):
+            return False
+    return True
+
+
+def _extract_search_tokens(prompt: str) -> list[str]:
+    if not prompt or not prompt.strip():
+        return []
+    tokens = [t for t in re.split(r"\W+", prompt.lower()) if len(t) >= 3]
+    return [t for t in tokens if t not in SEARCH_STOP_WORDS]
+
+
+def _matches_search_tokens(food: dict[str, Any], tokens: list[str]) -> bool:
+    if not tokens:
+        return True
+    haystack = f"{_food_text(food)} {food.get('vendor_name', '')}".lower()
+    return any(tok in haystack for tok in tokens)
+
+
+def _build_empty_summary(payload: AIRecommendationRequest) -> str:
+    reasons: list[str] = []
+    if payload.dietary == DietaryFilter.VEG:
+        reasons.append("Vegetarian only")
+    elif payload.dietary == DietaryFilter.NON_VEG:
+        reasons.append("Non-Vegetarian only")
+    if payload.category and payload.category.strip().lower() != "all":
+        reasons.append(f"category '{payload.category.strip()}'")
+    if payload.high_protein:
+        reasons.append("High Protein (20g+)")
+    if payload.quick_prep:
+        reasons.append("Quick Prep (<= 10 min)")
+    if payload.prompt.strip():
+        reasons.append(f"search '{payload.prompt.strip()}'")
+
+    filter_desc = ", ".join(reasons) if reasons else "selected filters"
+    return (
+        f"No available dishes in {payload.location} matched {filter_desc} "
+        f"within ₹{payload.budget_inr:.0f}. Try relaxing your dietary filter, "
+        f"increasing your budget, or changing your search query."
+    )
 
 
 def _score_candidate(food: dict[str, Any], payload: AIRecommendationRequest) -> float:
@@ -171,11 +285,12 @@ async def get_ai_recommendations(
     serialized = [serialize_food(d) for d in docs]
 
     # Strict post-query enforcement
+    search_tokens = _extract_search_tokens(payload.prompt)
     filtered: list[dict[str, Any]] = []
     for item in serialized:
         if payload.dietary == DietaryFilter.VEG and not _is_strictly_veg(item):
             continue
-        if payload.dietary == DietaryFilter.NON_VEG and item["is_veg"]:
+        if payload.dietary == DietaryFilter.NON_VEG and not _is_strictly_non_veg(item):
             continue
         if payload.high_protein:
             protein_g = _parse_int(item.get("protein", "0g"), 0)
@@ -186,6 +301,8 @@ async def get_ai_recommendations(
             prep_min = _parse_int(item.get("prep_time", "15 min"), 15)
             if prep_min > 10:
                 continue
+        if not _matches_search_tokens(item, search_tokens):
+            continue
         filtered.append(item)
 
     filtered.sort(key=lambda f: _score_candidate(f, payload), reverse=True)
@@ -198,10 +315,7 @@ async def get_ai_recommendations(
                 if settings.GEMINI_API_KEY.strip()
                 else "Rule-Based Engine (No AI Key Configured) • MongoDB Atlas"
             ),
-            summary=(
-                f"No available dishes in {payload.location} matched your ₹{payload.budget_inr:.0f} "
-                f"budget and selected filters."
-            ),
+            summary=_build_empty_summary(payload),
             location=payload.location,
             budget_inr=float(payload.budget_inr),
             recommendations=[],

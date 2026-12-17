@@ -10,6 +10,7 @@ import {
   RefreshCw,
   Plus,
   MapPin,
+  RotateCcw,
 } from 'lucide-react'
 import { FOOD_CATEGORIES } from '../../data/customerDashboardData'
 import { aiApi } from '../../services/api'
@@ -76,6 +77,24 @@ export function AiAssistantView({
     setSubmittedPrompt(prompt.trim())
   }
 
+  function handleClearFilters() {
+    setBudget('150')
+    setDietary('all')
+    setHighProtein(false)
+    setQuickPrep(false)
+    setCategory('All')
+    setPrompt('')
+    setSubmittedPrompt('')
+  }
+
+  const hasActiveFilters =
+    dietary !== 'all' ||
+    category !== 'All' ||
+    highProtein ||
+    quickPrep ||
+    Boolean(submittedPrompt) ||
+    numericBudget !== 150
+
   const recommendations = result?.recommendations || []
   const isAiMode = result?.mode === 'ai'
 
@@ -103,6 +122,21 @@ export function AiAssistantView({
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         {/* Filters & Controls Panel */}
         <div className="lg:col-span-4 rounded-2xl border border-[#E9E9EB] bg-white p-5 shadow-xs space-y-5 h-fit">
+          <div className="flex items-center justify-between border-b border-[#E9E9EB] pb-3">
+            <span className="text-xs font-bold uppercase tracking-wide text-[#282C3F]">
+              Meal Filters
+            </span>
+            <button
+              type="button"
+              onClick={handleClearFilters}
+              disabled={!hasActiveFilters}
+              className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-bold text-[#FC8019] transition-colors hover:bg-[#FFF3E8] disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              Clear Filters
+            </button>
+          </div>
+
           <div>
             <label
               htmlFor="ai-budget"
@@ -259,12 +293,36 @@ export function AiAssistantView({
                   </Button>
                 </div>
               ) : recommendations.length === 0 ? (
-                <div className="py-4 text-center space-y-2">
-                  <p className="text-sm font-bold text-white">No matching dishes available</p>
-                  <p className="text-xs text-[#D4D5D9]">
+                <div className="py-5 px-3 text-center space-y-3">
+                  <p className="text-sm font-bold text-white">No matching dishes found</p>
+                  <p className="mx-auto max-w-md text-xs leading-relaxed text-[#D4D5D9]">
                     {result?.summary ||
-                      `Try increasing your budget above ${formatINR(numericBudget)} or relaxing quick-prep/protein filters.`}
+                      `No available dishes matched your current filters within ${formatINR(numericBudget)}. Try relaxing your dietary filter, increasing your budget, or changing your search query.`}
                   </p>
+                  <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    {dietary !== 'all' && (
+                      <button
+                        type="button"
+                        onClick={() => setDietary('all')}
+                        className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+                      >
+                        Show All Dietary
+                      </button>
+                    )}
+                    {numericBudget < 250 && (
+                      <button
+                        type="button"
+                        onClick={() => setBudget('250')}
+                        className="rounded-xl border border-white/15 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/15 cursor-pointer"
+                      >
+                        Increase Budget to ₹250
+                      </button>
+                    )}
+                    <Button variant="primary" size="sm" onClick={handleClearFilters}>
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      Clear Filters
+                    </Button>
+                  </div>
                 </div>
               ) : (
                 <>

@@ -442,9 +442,10 @@ async def seed_initial_data(db: AsyncDatabase) -> None:
     else:
         vendor_id = str(existing_vendor["_id"])
         store_name = existing_vendor["store_name"]
-        # Upgrade legacy demo vendor location/name if still using old seed
-        if existing_vendor.get("store_name") == "Verdant Kitchen":
-            store_name = "Kovai Spice Kitchen"
+        existing_location = str(existing_vendor.get("location", ""))
+        # Upgrade legacy demo vendor location/name if still using old seed or TechPark
+        if existing_vendor.get("store_name") == "Verdant Kitchen" or "techpark" in existing_location.lower() or not existing_location.strip():
+            store_name = "Kovai Spice Kitchen" if existing_vendor.get("store_name") == "Verdant Kitchen" else store_name
             await vendors_col.update_one(
                 {"_id": existing_vendor["_id"]},
                 {
@@ -463,6 +464,16 @@ async def seed_initial_data(db: AsyncDatabase) -> None:
                 {"_id": vendor_user["_id"]},
                 {"$set": {"vendor_name": store_name}},
             )
+
+    # Migrate any remaining TechPark Building 4 locations in vendors/users to Coimbatore
+    await vendors_col.update_many(
+        {"location": {"$regex": "techpark", "$options": "i"}},
+        {"$set": {"location": "Coimbatore, Tamil Nadu", "updated_at": now}},
+    )
+    await users_col.update_many(
+        {"organization_name": {"$regex": "techpark", "$options": "i"}},
+        {"$set": {"organization_name": "Coimbatore, Tamil Nadu"}},
+    )
 
     # Remove only legacy international seed dishes (preserving any custom user-created dishes)
     await foods_col.delete_many({"name": {"$in": LEGACY_SEED_FOOD_NAMES}})

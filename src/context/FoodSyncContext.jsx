@@ -111,23 +111,89 @@ function getInitialCart() {
   }
 }
 
+function sanitizeLocationText(value, fallback = 'Coimbatore, Tamil Nadu') {
+  if (typeof value !== 'string') return fallback
+  if (/techpark/i.test(value) || /building\s*4/i.test(value)) {
+    return fallback
+  }
+  return value
+}
+
+function sanitizeLegacyPrototypeState(parsed) {
+  const rawLocations = Array.isArray(parsed.locations) ? parsed.locations : INITIAL_ORG_LOCATIONS
+  const hasLegacyLocation = rawLocations.some(
+    (loc) => /techpark/i.test(loc?.name || '') || /techpark/i.test(loc?.address || '')
+  )
+  const locations = hasLegacyLocation ? INITIAL_ORG_LOCATIONS : rawLocations
+
+  const orgProfile = parsed.orgProfile
+    ? {
+        ...parsed.orgProfile,
+        headquarters: sanitizeLocationText(
+          parsed.orgProfile.headquarters,
+          INITIAL_ORG_PROFILE.headquarters
+        ),
+      }
+    : INITIAL_ORG_PROFILE
+
+  const storeSettings = parsed.storeSettings
+    ? {
+        ...parsed.storeSettings,
+        location: sanitizeLocationText(
+          parsed.storeSettings.location,
+          INITIAL_STORE_SETTINGS.location
+        ),
+      }
+    : INITIAL_STORE_SETTINGS
+
+  const vendors = Array.isArray(parsed.vendors)
+    ? parsed.vendors.map((v) => ({
+        ...v,
+        assignedLocations: Array.isArray(v.assignedLocations)
+          ? v.assignedLocations.map((loc) =>
+              sanitizeLocationText(loc, 'RS Puram, Coimbatore, Tamil Nadu')
+            )
+          : v.assignedLocations,
+      }))
+    : INITIAL_ORG_VENDORS
+
+  const members = Array.isArray(parsed.members)
+    ? parsed.members.map((m) => ({
+        ...m,
+        location: sanitizeLocationText(m.location, 'RS Puram, Coimbatore, Tamil Nadu'),
+      }))
+    : INITIAL_ORG_MEMBERS
+
+  const currentUser = parsed.currentUser
+    ? {
+        ...parsed.currentUser,
+        organizationName: sanitizeLocationText(
+          parsed.currentUser.organizationName,
+          INITIAL_ORG_PROFILE.name
+        ),
+      }
+    : null
+
+  return {
+    currentUser,
+    orgProfile,
+    locations,
+    vendors,
+    members,
+    services: parsed.services || INITIAL_FOOD_SERVICES,
+    orgSettings: parsed.orgSettings || INITIAL_ORG_SETTINGS,
+    vendorOffers: parsed.vendorOffers || INITIAL_VENDOR_OFFERS,
+    storeSettings,
+  }
+}
+
 function getInitialPrototypeState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (raw) {
       const parsed = JSON.parse(raw)
       if (parsed && typeof parsed === 'object') {
-        return {
-          currentUser: parsed.currentUser || null,
-          orgProfile: parsed.orgProfile || INITIAL_ORG_PROFILE,
-          locations: parsed.locations || INITIAL_ORG_LOCATIONS,
-          vendors: parsed.vendors || INITIAL_ORG_VENDORS,
-          members: parsed.members || INITIAL_ORG_MEMBERS,
-          services: parsed.services || INITIAL_FOOD_SERVICES,
-          orgSettings: parsed.orgSettings || INITIAL_ORG_SETTINGS,
-          vendorOffers: parsed.vendorOffers || INITIAL_VENDOR_OFFERS,
-          storeSettings: parsed.storeSettings || INITIAL_STORE_SETTINGS,
-        }
+        return sanitizeLegacyPrototypeState(parsed)
       }
     }
   } catch {
